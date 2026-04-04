@@ -1,0 +1,7 @@
+{
+  "name": "Fluid Architect",
+  "description": "A sophisticated, AI-powered insurance sanctuary for the modern gig worker. Real-time risk monitoring and instant claims.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
