@@ -17,7 +17,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, activeTab, onTabChange
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
             <Icons.Shield className="text-primary w-6 h-6 fill-primary/20" />
           </div>
-          <span className="text-xl font-extrabold text-primary font-headline tracking-tight hidden sm:block">Fluid Architect</span>
+          <span className="text-xl font-extrabold text-primary font-headline tracking-tight hidden sm:block">InsparX</span>
         </div>
 
         {/* Desktop Nav */}

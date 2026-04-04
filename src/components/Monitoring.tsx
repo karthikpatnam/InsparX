@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icons } from './Icons';
 import { motion } from 'motion/react';
+import { api } from '../services/api';
 
 export const Monitoring: React.FC = () => {
+  const [data, setData] = useState<any>(null);
+
+  useEffect(() => {
+    api.getMonitoring().then(setData);
+  }, []);
+
+  if (!data) return <div className="p-8 text-center text-secondary font-bold">Loading Monitoring...</div>;
+
   return (
     <div className="space-y-8">
       {/* Dashboard Header */}
@@ -68,7 +77,7 @@ export const Monitoring: React.FC = () => {
             <div className="relative z-10">
               <h3 className="font-headline font-bold text-xl mb-1">Safety Index</h3>
               <div className="flex items-baseline gap-2 mt-4">
-                <span className="text-7xl font-headline font-extrabold tracking-tighter">84</span>
+                <span className="text-7xl font-headline font-extrabold tracking-tighter">{data.safetyIndex}</span>
                 <span className="text-xl opacity-80 font-bold">/100</span>
               </div>
               <p className="mt-6 text-sm md:text-base font-medium leading-relaxed opacity-90">
@@ -83,15 +92,39 @@ export const Monitoring: React.FC = () => {
             <StatCard 
               icon={<Icons.Search />} 
               label="Visibility" 
-              value="Moderate" 
+              value={data.visibility} 
               color="secondary"
             />
             <StatCard 
               icon={<Icons.TrendingUp />} 
               label="Traffic" 
-              value="Heavy" 
+              value={data.traffic} 
               color="tertiary"
             />
+          </div>
+        </div>
+
+        {/* AI Risk Insights */}
+        <div className="lg:col-span-12">
+          <div className="bg-surface-container-lowest p-8 rounded-3xl shadow-sm border border-transparent hover:border-primary/10 transition-all">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="bg-primary/10 p-3 rounded-xl text-primary">
+                <Icons.Brain className="w-6 h-6" />
+              </div>
+              <h3 className="font-headline font-bold text-2xl text-on-surface tracking-tight">AI Risk Insights</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-3 p-6 bg-primary/5 rounded-2xl border border-primary/10">
+                <p className="text-[10px] font-bold text-primary uppercase tracking-widest">Predictive Analysis</p>
+                <h4 className="font-bold text-on-surface text-lg">Traffic Density Spike</h4>
+                <p className="text-sm text-secondary leading-relaxed font-medium">Model predicts a 15% increase in traffic density on your current route within 30 minutes. Premium coverage for "Delay Protection" is now active.</p>
+              </div>
+              <div className="space-y-3 p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
+                <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Safety Optimization</p>
+                <h4 className="font-bold text-emerald-900 text-lg">Safe Zone Bonus</h4>
+                <p className="text-sm text-emerald-800/80 leading-relaxed font-medium">You are currently in a "Safe Zone" (historically low accident rate). Your safety index bonus has been boosted by 5%.</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -101,34 +134,24 @@ export const Monitoring: React.FC = () => {
             <h2 className="font-headline text-2xl md:text-3xl font-bold text-on-surface">Active Risk Triggers</h2>
             <div className="flex items-center gap-2 px-4 py-2 bg-error-container text-error text-xs font-bold rounded-full shadow-sm">
               <div className="w-2 h-2 bg-error rounded-full animate-pulse"></div>
-              2 CRITICAL
+              {data.triggers.length} DETECTED
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            <RiskTriggerCard 
-              icon={<Icons.Zap />} 
-              title="Slippery Roads" 
-              desc="Hydroplaning risk increased by 40% on A402 Northbound due to surface accumulation." 
-              progress={75} 
-              type="ROAD CONDITIONS"
-              color="tertiary"
-            />
-            <RiskTriggerCard 
-              icon={<Icons.Search />} 
-              title="Low Visibility Alert" 
-              desc="Localized fog patches near river crossings. Maintain 3-car length following distance." 
-              progress={90} 
-              type="VISIBILITY"
-              color="error"
-            />
-            <RiskTriggerCard 
-              icon={<Icons.Clock />} 
-              title="Event-Driven Surge" 
-              desc="High pedestrian density expected near Wembley Stadium. Expect route deviations." 
-              progress={45} 
-              type="ENVIRONMENTAL"
-              color="primary"
-            />
+            {data.triggers.map((trigger: any) => {
+              const Icon = (Icons as any)[trigger.icon];
+              return (
+                <RiskTriggerCard 
+                  key={trigger.id}
+                  icon={Icon ? <Icon /> : <Icons.AlertTriangle />}
+                  title={trigger.title}
+                  desc={trigger.desc}
+                  progress={trigger.progress}
+                  type={trigger.type}
+                  color={trigger.color}
+                />
+              );
+            })}
           </div>
         </div>
       </div>
@@ -146,7 +169,16 @@ const StatCard = ({ icon, label, value, color }: { icon: React.ReactNode, label:
   </div>
 );
 
-const RiskTriggerCard = ({ icon, title, desc, progress, type, color }: { icon: React.ReactNode, title: string, desc: string, progress: number, type: string, color: string }) => (
+interface RiskTriggerCardProps {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  progress: number;
+  type: string;
+  color: string;
+}
+
+const RiskTriggerCard: React.FC<RiskTriggerCardProps> = ({ icon, title, desc, progress, type, color }) => (
   <div className="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between group hover:shadow-lg transition-all duration-300">
     <div className="flex justify-between items-start mb-6">
       <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${

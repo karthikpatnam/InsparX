@@ -24,7 +24,13 @@ import {
   Stethoscope,
   Landmark,
   PiggyBank,
-  History
+  History,
+  Brain,
+  CheckCircle,
+  CreditCard,
+  MapPin,
+  Loader2,
+  PlusCircle
 } from 'lucide-react';
 
 export const Icons = {
@@ -53,5 +59,11 @@ export const Icons = {
   Stethoscope,
   Landmark,
   PiggyBank,
-  History
+  History,
+  Brain,
+  CheckCircle,
+  CreditCard,
+  MapPin,
+  Loader2,
+  PlusCircle
 };

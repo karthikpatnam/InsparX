@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Icons } from './Icons';
 import { motion } from 'motion/react';
+import { api } from '../services/api';
 
 interface OTPLoginProps {
   onLogin: () => void;
@@ -10,10 +11,25 @@ export const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin }) => {
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [loading, setLoading] = useState(false);
 
-  const handleNext = () => {
-    if (step === 'phone' && phone.length >= 10) setStep('otp');
-    else if (step === 'otp') onLogin();
+  const handleNext = async () => {
+    setLoading(true);
+    try {
+      if (step === 'phone' && phone.length >= 10) {
+        const res = await api.sendOTP(phone);
+        if (res.success) setStep('otp');
+      } else if (step === 'otp') {
+        const res = await api.verifyOTP(phone, otp.join(''));
+        if (res.success) onLogin();
+        else alert(res.message || "Invalid OTP");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -34,10 +50,10 @@ export const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin }) => {
               <Icons.Shield className="w-7 h-7 text-white fill-white/20" />
             </div>
             <h1 className="font-headline text-5xl font-extrabold tracking-tight leading-tight">
-              Your Safety,<br/>Architected.
+              InsparX:<br/>Safety, Architected.
             </h1>
             <p className="mt-6 text-primary-container text-lg font-medium max-w-xs leading-relaxed">
-              The first AI-driven insurance sanctuary designed specifically for the modern gig economy.
+              The first AI-driven registration and insurance platform designed specifically for the modern gig economy.
             </p>
           </div>
 
@@ -120,11 +136,11 @@ export const OTPLogin: React.FC<OTPLoginProps> = ({ onLogin }) => {
 
             <button 
               onClick={handleNext}
-              disabled={step === 'phone' ? phone.length < 10 : otp.some(d => !d)}
+              disabled={loading || (step === 'phone' ? phone.length < 10 : otp.some(d => !d))}
               className="w-full luminous-gradient text-on-primary font-headline font-bold text-xl py-5 rounded-2xl shadow-2xl hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:scale-100 flex justify-center items-center gap-3"
             >
-              {step === 'phone' ? 'Get Started' : 'Verify & Enter'}
-              <Icons.ArrowRight className="w-6 h-6" />
+              {loading ? 'Processing...' : (step === 'phone' ? 'Get Started' : 'Verify & Enter')}
+              {!loading && <Icons.ArrowRight className="w-6 h-6" />}
             </button>
           </div>
 
