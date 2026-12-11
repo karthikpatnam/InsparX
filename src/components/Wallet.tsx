@@ -7,6 +7,7 @@ import { api } from '../services/api';
 import { downloadWalletStatementPdf } from '../services/pdfCertificate';
 
 const FILTER_TYPES = ['ALL', 'PREMIUM_DEBIT', 'PAYOUT_CREDIT', 'REFUND', 'REFERRAL_BONUS'] as const;
+const UPI_REGEX = /^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/;
 
 export const Wallet: React.FC = () => {
   const [wallet, setWallet] = useState<any>(null);
@@ -40,9 +41,16 @@ export const Wallet: React.FC = () => {
   }, [filterType]);
 
   const handleMandateAction = async (action: 'create' | 'pause' | 'revoke') => {
+    const trimmedUpi = mandateUpi.trim();
+    if (action === 'create') {
+      if (!trimmedUpi || !UPI_REGEX.test(trimmedUpi)) {
+        toast.error('Please enter a valid UPI ID (e.g. rider@okaxis).');
+        return;
+      }
+    }
     setBusy(true);
     try {
-      await api.updateMandate(action, mandateUpi.trim() || undefined);
+      await api.updateMandate(action, trimmedUpi || undefined);
       await loadWallet(filterType);
       toast.success(`UPI AutoPay mandate ${action}d`);
     } catch (err) {
@@ -194,10 +202,10 @@ export const Wallet: React.FC = () => {
             <span
               className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full ${
                 wallet.mandate?.status === 'ACTIVE'
-                  ? 'bg-emerald-100 text-emerald-800'
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                   : wallet.mandate?.status === 'PAUSED'
-                  ? 'bg-amber-100 text-amber-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                  : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
               }`}
             >
               {wallet.mandate?.status || 'NOT SET'}
@@ -232,7 +240,7 @@ export const Wallet: React.FC = () => {
                 type="button"
                 onClick={() => handleMandateAction('pause')}
                 disabled={busy}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 text-xs font-bold disabled:opacity-50"
               >
                 Pause
               </button>
@@ -284,7 +292,9 @@ export const Wallet: React.FC = () => {
                 <div className="flex items-start gap-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      entry.amount >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                      entry.amount >= 0
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
                     }`}
                   >
                     {entry.amount >= 0 ? (

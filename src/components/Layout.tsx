@@ -126,6 +126,9 @@ export const Layout: React.FC<LayoutProps> = ({
           <NavItem to="/claims" icon={<Icons.FileText />} label={labels.claims} />
           <NavItem to="/wallet" icon={<Icons.Wallet />} label={labels.wallet || 'Wallet'} />
           <NavItem to="/profile" icon={<Icons.User />} label={labels.profile} />
+          {isPartner && !isAdmin && (
+            <NavItem to="/partner" icon={<Icons.Building2 />} label={labels.partner || 'Partner'} />
+          )}
           {isAdmin && <NavItem to="/admin" icon={<Icons.ShieldCheck />} label={labels.admin} />}
         </nav>
       )}

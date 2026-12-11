@@ -326,10 +326,10 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
               <span
                 className={`text-xs font-extrabold uppercase px-3 py-1 rounded-full ${
                   policy?.status === 'ACTIVE'
-                    ? 'bg-emerald-100 text-emerald-800'
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                     : policy?.status === 'PAUSED'
-                    ? 'bg-slate-200 text-slate-800'
-                    : 'bg-amber-100 text-amber-800'
+                    ? 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                 }`}
               >
                 {policy?.status || 'ACTIVE'}
@@ -452,7 +452,7 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
         </div>
 
         {message && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold px-4 py-3 rounded-xl">
+          <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs font-bold px-4 py-3 rounded-xl">
             {message}
           </div>
         )}
@@ -471,28 +471,46 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
             </p>
           </div>
           <div className="space-y-3">
-            <input
-              type="text"
-              placeholder="Nominee Full Name"
-              value={nominee.name}
-              onChange={(e) => setNominee({ ...nominee, name: e.target.value })}
-              className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold"
-            />
-            <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="nominee-name" className="sr-only">
+                Nominee Full Name
+              </label>
               <input
+                id="nominee-name"
                 type="text"
-                placeholder="Relation (e.g. Spouse)"
-                value={nominee.relation}
-                onChange={(e) => setNominee({ ...nominee, relation: e.target.value })}
-                className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold"
+                placeholder="Nominee Full Name"
+                value={nominee.name}
+                onChange={(e) => setNominee({ ...nominee, name: e.target.value })}
+                className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold text-on-surface"
               />
-              <input
-                type="tel"
-                placeholder="10-digit Phone"
-                value={nominee.phone}
-                onChange={(e) => setNominee({ ...nominee, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold"
-              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="nominee-relation" className="sr-only">
+                  Relation
+                </label>
+                <input
+                  id="nominee-relation"
+                  type="text"
+                  placeholder="Relation (e.g. Spouse)"
+                  value={nominee.relation}
+                  onChange={(e) => setNominee({ ...nominee, relation: e.target.value })}
+                  className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold text-on-surface"
+                />
+              </div>
+              <div>
+                <label htmlFor="nominee-phone" className="sr-only">
+                  Nominee Phone
+                </label>
+                <input
+                  id="nominee-phone"
+                  type="tel"
+                  placeholder="10-digit Phone"
+                  value={nominee.phone}
+                  onChange={(e) => setNominee({ ...nominee, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                  className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold text-on-surface"
+                />
+              </div>
             </div>
           </div>
           <button
@@ -551,12 +569,16 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
 
               {!referrals.referredByApplied && (
                 <div className="flex gap-2">
+                  <label htmlFor="referral-code-input" className="sr-only">
+                    Referral code
+                  </label>
                   <input
+                    id="referral-code-input"
                     type="text"
                     placeholder="Have a friend's referral code?"
                     value={referralInput}
                     onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
-                    className="flex-1 bg-surface-container-low rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold"
+                    className="flex-1 bg-surface-container-low rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-on-surface"
                   />
                   <button
                     type="button"

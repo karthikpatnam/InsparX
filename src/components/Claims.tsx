@@ -399,7 +399,7 @@ export const Claims: React.FC = () => {
                       <button
                         onClick={() => handleProcess(claim.id)}
                         disabled={isBusy}
-                        className="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 hover:bg-amber-200 font-bold text-xs disabled:opacity-50 min-h-[44px]"
+                        className="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:hover:bg-amber-900/60 font-bold text-xs disabled:opacity-50 min-h-[44px]"
                       >
                         {isBusy ? 'Processing...' : t('claims.runTelemetry')}
                       </button>
@@ -409,14 +409,14 @@ export const Claims: React.FC = () => {
                       <button
                         onClick={() => handleProcess(claim.id)}
                         disabled={isBusy}
-                        className="px-4 py-2.5 rounded-xl bg-blue-100 text-blue-900 hover:bg-blue-200 font-bold text-xs disabled:opacity-50 min-h-[44px]"
+                        className="px-4 py-2.5 rounded-xl bg-blue-100 text-blue-900 hover:bg-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:hover:bg-blue-900/60 font-bold text-xs disabled:opacity-50 min-h-[44px]"
                       >
                         {isBusy ? 'Verifying...' : t('claims.verifyApprove')}
                       </button>
                     )}
 
                     {claim.status === 'PROCESSING' && claim.reviewRequired && (
-                      <span className="px-3 py-2 rounded-xl bg-purple-50 text-purple-800 font-bold text-xs border border-purple-200">
+                      <span className="px-3 py-2 rounded-xl bg-purple-50 text-purple-800 dark:bg-purple-950/60 dark:text-purple-200 font-bold text-xs border border-purple-200 dark:border-purple-800">
                         Admin Queue
                       </span>
                     )}
@@ -432,7 +432,7 @@ export const Claims: React.FC = () => {
                     )}
 
                     {claim.status === 'PAID' && (
-                      <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200">
+                      <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold text-[11px] border border-emerald-200 dark:border-emerald-800">
                         Settled
                       </span>
                     )}

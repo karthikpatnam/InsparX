@@ -96,6 +96,14 @@
   @apply backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border-b border-outline-variant/40;
 }
 
+@utility insparx-card {
+  @apply bg-surface-container-lowest rounded-3xl border border-outline-variant/60 shadow-[0_6px_24px_rgba(15,23,42,0.04)] dark:shadow-none;
+}
+
+@utility insparx-subcard {
+  @apply bg-surface-container-low rounded-2xl border border-outline-variant/40;
+}
+
 .leaflet-control-attribution {
   max-width: calc(100% - 16px);
   border-top-left-radius: 8px;

@@ -345,10 +345,10 @@ export const AdminConsole: React.FC = () => {
                     <span
                       className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${
                         u.fraudScore >= 70
-                          ? 'bg-red-100 text-red-700'
+                          ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
                           : u.fraudScore >= 40
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                       }`}
                     >
                       Fraud Score: {u.fraudScore}/100
@@ -488,7 +488,7 @@ export const AdminConsole: React.FC = () => {
           </div>
 
           {dryRunResult && (
-            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1">
+            <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs text-blue-950 dark:text-blue-200 space-y-1">
               <p className="font-bold">
                 Dry Run Projection (Last 7 Days): {dryRunResult.simulatedWorkersPaid} worker(s) would be paid · Total ₹{dryRunResult.simulatedPayoutTotal}
               </p>
@@ -544,7 +544,7 @@ export const AdminConsole: React.FC = () => {
             </p>
           </div>
           {data.activeSimulations?.length > 0 && (
-            <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
+            <span className="text-xs font-bold text-amber-800 bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 px-3 py-1 rounded-full">
               {data.activeSimulations.length} active simulation(s)
             </span>
           )}

@@ -235,7 +235,7 @@ export const AssistantDrawer: React.FC = () => {
                         Category: {m.pendingClaimDraft.category} • Disrupted: {m.pendingClaimDraft.disruptionHours} hrs
                       </p>
                       {m.draftConfirmed ? (
-                        <span className="inline-block text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                        <span className="inline-block text-xs font-bold text-emerald-700 bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 px-3 py-1 rounded-full">
                           Submitted by you
                         </span>
                       ) : (

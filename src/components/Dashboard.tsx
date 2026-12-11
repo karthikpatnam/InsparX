@@ -275,26 +275,35 @@ export const Dashboard: React.FC = () => {
   const paramTriggers = data.parametricTriggers || [];
   const sourceBadge =
     weather?.source === 'open-meteo'
-      ? { label: 'Live Open-Meteo', cls: 'bg-emerald-100 text-emerald-800' }
+      ? {
+          label: 'Live Open-Meteo',
+          cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+        }
       : weather?.source === 'simulated_event'
-      ? { label: 'Demo Event', cls: 'bg-amber-100 text-amber-800' }
-      : { label: 'Simulated', cls: 'bg-blue-100 text-blue-800' };
+      ? {
+          label: 'Demo Event',
+          cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+        }
+      : {
+          label: 'Simulated',
+          cls: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
+        };
 
   const anyFiring = paramTriggers.some((t: any) => t.firing);
   const isPaused = data.policyStatus === 'PAUSED';
 
   return (
-    <div className="space-y-7">
-      {/* Real Weather Advisory Banner */}
+    <div className="space-y-6">
+      {/* Compact Cover & Weather Advisory Strip */}
       <motion.section
-        initial={{ opacity: 0, y: -10 }}
+        initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         className={`p-4 md:p-5 rounded-2xl flex items-center gap-4 border ${
           isPaused
-            ? 'bg-slate-100 dark:bg-slate-800/70 border-slate-300 dark:border-slate-700'
+            ? 'bg-surface-container-low border-outline-variant/60'
             : anyFiring
-            ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900'
-            : 'bg-[#FFF9E6] dark:bg-amber-950/30 border-amber-200/60 dark:border-amber-800/50'
+            ? 'bg-red-50/90 dark:bg-red-950/40 border-red-200 dark:border-red-900'
+            : 'bg-surface-container-lowest border-outline-variant/60 shadow-[0_4px_16px_rgba(15,23,42,0.03)] dark:shadow-none'
         }`}
       >
         <div
@@ -350,7 +359,7 @@ export const Dashboard: React.FC = () => {
         const secs = shiftElapsedSec % 60;
         const timerStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         return (
-          <section className="bg-surface-container-lowest p-5 md:p-6 rounded-3xl border border-outline-variant/40 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <section className="insparx-card p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span
@@ -405,7 +414,7 @@ export const Dashboard: React.FC = () => {
       {/* Bento Grid Hero */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Risk Score Dial Card */}
-        <div className="bg-surface-container-lowest rounded-3xl p-6 md:p-8 shadow-[0_8px_24px_rgba(25,27,35,0.04)] flex flex-col items-center justify-center text-center relative overflow-hidden lg:col-span-1">
+        <div className="insparx-card p-6 md:p-7 flex flex-col items-center justify-center text-center relative overflow-hidden lg:col-span-1">
           <div className="w-full flex items-center justify-between mb-6">
             <h3 className="font-headline font-bold text-secondary">Cover & Risk Score</h3>
             <span className="text-[10px] font-bold bg-surface-container-low px-2.5 py-1 rounded-full text-secondary uppercase">
@@ -532,7 +541,7 @@ export const Dashboard: React.FC = () => {
 
       {/* Live Weather & Parametric Triggers Card */}
       {weather && (
-        <section className="bg-surface-container-lowest rounded-3xl p-6 md:p-7 shadow-sm border border-outline-variant/40 space-y-5">
+        <section className="insparx-card p-6 md:p-7 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -581,12 +590,12 @@ export const Dashboard: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span className="font-headline font-bold text-sm text-on-surface">{t.name}</span>
                     {t.firing && (
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-red-100 text-red-700">
+                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
                         Firing
                       </span>
                     )}
                     {!t.eligible && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                         Locked
                       </span>
                     )}
@@ -600,7 +609,7 @@ export const Dashboard: React.FC = () => {
                     className={`h-full rounded-full transition-all ${
                       t.firing ? 'bg-red-500' : t.proximityPct >= 75 ? 'bg-amber-500' : 'bg-primary'
                     }`}
-                    style={{ width: `${Math.min(100, Math.max(4, t.proximityPct))}%` }}
+                    style={{ width: `${t.proximityPct > 0 ? Math.min(100, Math.max(4, t.proximityPct)) : 0}%` }}
                   />
                 </div>
                 <div className="flex justify-between items-center text-[11px] text-secondary">
@@ -616,11 +625,11 @@ export const Dashboard: React.FC = () => {
       {/* 24h Forecast Alert Card + Safe Rider Rewards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {data.forecast && (
-          <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/40 shadow-sm space-y-4">
+          <section className="insparx-card p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                     24h Forecast Alert
                   </span>
                   <span className="text-[10px] font-bold text-secondary uppercase">
@@ -682,11 +691,11 @@ export const Dashboard: React.FC = () => {
         )}
 
         {rewardsData && (
-          <section className="bg-surface-container-lowest rounded-3xl p-6 border border-outline-variant/40 shadow-sm space-y-4">
+          <section className="insparx-card p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                     Safe Rider Rewards
                   </span>
                   {rewardsData.discountInr > 0 && (
@@ -721,7 +730,7 @@ export const Dashboard: React.FC = () => {
                     key={b}
                     className={`text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1 ${
                       earned
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                         : 'bg-surface-container-low text-secondary opacity-70'
                     }`}
                   >
@@ -756,59 +765,64 @@ export const Dashboard: React.FC = () => {
         )}
       </div>
 
-      {/* Latest Claim Banner coloured by status */}
+      {/* Latest Claim Banner (clean status-accented card) */}
       {latestClaim && (() => {
         const bannerStyles =
           latestClaim.status === 'PAID' || latestClaim.status === 'APPROVED'
             ? {
-                wrap: 'bg-emerald-600 text-white',
-                sub: 'text-emerald-50',
-                btn: 'bg-white text-emerald-700 hover:bg-emerald-50',
-                icon: <Icons.CheckCircle className="w-8 h-8 text-white" />,
+                accent: 'border-l-4 border-l-emerald-500',
+                badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+                iconWrap: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+                icon: <Icons.CheckCircle className="w-6 h-6" />,
               }
             : latestClaim.status === 'REJECTED'
             ? {
-                wrap: 'bg-red-600 text-white',
-                sub: 'text-red-50',
-                btn: 'bg-white text-red-700 hover:bg-red-50',
-                icon: <Icons.AlertTriangle className="w-8 h-8 text-white" />,
+                accent: 'border-l-4 border-l-red-500',
+                badge: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
+                iconWrap: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
+                icon: <Icons.AlertTriangle className="w-6 h-6" />,
               }
             : latestClaim.status === 'PROCESSING'
             ? {
-                wrap: 'bg-blue-600 text-white',
-                sub: 'text-blue-50',
-                btn: 'bg-white text-blue-700 hover:bg-blue-50',
-                icon: <Icons.Radar className="w-8 h-8 text-white" />,
+                accent: 'border-l-4 border-l-blue-500',
+                badge: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+                iconWrap: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+                icon: <Icons.Radar className="w-6 h-6" />,
               }
             : {
-                wrap: 'bg-amber-600 text-white',
-                sub: 'text-amber-50',
-                btn: 'bg-white text-amber-800 hover:bg-amber-50',
-                icon: <Icons.Clock className="w-8 h-8 text-white" />,
+                accent: 'border-l-4 border-l-amber-500',
+                badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+                iconWrap: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+                icon: <Icons.Clock className="w-6 h-6" />,
               };
 
         return (
           <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className={`${bannerStyles.wrap} p-6 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between relative overflow-hidden group`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`insparx-card ${bannerStyles.accent} p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4`}
           >
-            <div className="flex items-center gap-5 relative z-10 mb-4 md:mb-0">
-              <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/20 shrink-0">
+            <div className="flex items-center gap-4">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${bannerStyles.iconWrap}`}>
                 {bannerStyles.icon}
               </div>
               <div>
-                <h4 className="font-headline font-bold text-xl">
-                  Latest Claim: {latestClaim.title} ({latestClaim.status})
-                </h4>
-                <p className={`${bannerStyles.sub} opacity-90 text-sm mt-1`}>
-                  {latestClaim.detail} • Payout {latestClaim.amount} ({latestClaim.claimNumber})
+                <div className="flex flex-wrap items-center gap-2">
+                  <h4 className="font-headline font-bold text-base md:text-lg text-on-surface">
+                    Latest Claim: {latestClaim.title}
+                  </h4>
+                  <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${bannerStyles.badge}`}>
+                    {latestClaim.status}
+                  </span>
+                </div>
+                <p className="text-secondary text-xs md:text-sm mt-1">
+                  {latestClaim.detail} • Payout <strong className="text-on-surface">{latestClaim.amount}</strong> ({latestClaim.claimNumber})
                 </p>
               </div>
             </div>
             <button
               onClick={() => setActiveModal('claim_details')}
-              className={`${bannerStyles.btn} px-6 py-3 rounded-xl font-bold text-sm shadow-lg transition-colors relative z-10 w-full md:w-auto min-h-[44px]`}
+              className="px-5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface font-bold text-xs border border-outline-variant/60 transition-colors w-full md:w-auto min-h-[44px] shrink-0"
             >
               View Details
             </button>
