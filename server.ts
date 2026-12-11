@@ -1,137 +1,190 @@
-import express from "express";
-import { createServer as createViteServer } from "vite";
-import path from "path";
-import { fileURLToPath } from "url";
+import 'dotenv/config';
+import express, { NextFunction, Request, Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import {
+  connectDatabase,
+  isMongoConnected,
+  isSupabaseConfigured,
+  isSupabaseConnected,
+} from './server/config/db.js';
+import { validateJwtConfig } from './server/middleware/auth.js';
+import adminRoutes from './server/routes/admin.js';
+import assistantRoutes from './server/routes/assistant.js';
+import authRoutes from './server/routes/auth.js';
+import claimsRoutes from './server/routes/claims.js';
+import dashboardRoutes from './server/routes/dashboard.js';
+import notificationsRoutes from './server/routes/notifications.js';
+import partnerRoutes from './server/routes/partner.js';
+import policyRoutes from './server/routes/policy.js';
+import profileRoutes from './server/routes/profile.js';
+import publicRoutes from './server/routes/public.js';
+import referralsRoutes from './server/routes/referrals.js';
+import rewardsRoutes from './server/routes/rewards.js';
+import shiftsRoutes from './server/routes/shifts.js';
+import walletRoutes from './server/routes/wallet.js';
+import weatherRoutes from './server/routes/weather.js';
+import { getUploadsDir } from './server/services/evidenceService.js';
+import { startParametricSweepScheduler } from './server/services/parametricEngine.js';
+import { ensureDemoAndAdminAccounts } from './server/services/seedUsers.js';
+import { startWeeklyBillingScheduler } from './server/services/walletService.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-async function startServer() {
-  const app = express();
-  const PORT = 3000;
-
-  app.use(express.json());
-
-  // Mock Database
-  let userProfile: any = null;
-  const users: any[] = [];
-  let currentPremium = 45;
-  let premiumReasoning = "Standard rate based on your profile.";
-
-  const claims = [
-    { id: 1, icon: 'CloudRain', title: 'Rainstorm, Oct 12', status: 'APPROVED', detail: 'Automatic payout', amount: '₹120', color: 'green' },
-    { id: 2, icon: 'Zap', title: 'High Wind, Oct 10', status: 'PROCESSING', detail: 'Validating telemetry', amount: '₹450', color: 'blue' },
-    { id: 3, icon: 'AlertTriangle', title: 'Heatwave, Oct 08', status: 'PENDING', detail: 'Waiting for log', amount: '₹85', color: 'amber' },
-    { id: 4, icon: 'CloudRain', title: 'Flash Flood, Sep 28', status: 'APPROVED', detail: 'Automatic payout', amount: '₹1,200', color: 'green' },
-  ];
-
-  const triggers = [
-    { id: 1, icon: 'CloudRain', title: 'Water Logging Risk', desc: 'Zone 4B historically safe. ₹2 discount applied.', progress: 10, type: 'HYPER-LOCAL', color: 'emerald', impact: -2 },
-    { id: 2, icon: 'Zap', title: 'Predictive Storm', desc: 'Heavy rain expected in 2 hours. Coverage extended.', progress: 85, type: 'WEATHER', color: 'blue', impact: 0 },
-    { id: 3, icon: 'AlertTriangle', title: 'Heatwave Alert', desc: 'Temperature > 42°C. Health coverage active.', progress: 95, type: 'ENVIRONMENTAL', color: 'amber', impact: 5 },
-    { id: 4, icon: 'MapPin', title: 'Road Closure', desc: 'Major artery blocked. Delivery delay protection active.', progress: 100, type: 'LOGISTICS', color: 'error', impact: 3 },
-    { id: 5, icon: 'Shield', title: 'Safe Zone Bonus', desc: 'Operating in low-crime area. Premium reduced.', progress: 5, type: 'SECURITY', color: 'emerald', impact: -1 },
-  ];
-
-  // API Routes
-  app.post("/api/auth/otp/send", (req, res) => {
-    const { phone } = req.body;
-    console.log(`Sending OTP to ${phone}`);
-    res.json({ success: true, message: "OTP sent successfully" });
-  });
-
-  app.post("/api/auth/otp/verify", (req, res) => {
-    const { phone, otp } = req.body;
-    if (otp.length === 6) {
-      res.json({ success: true, token: "mock-jwt-token", user: { phone } });
-    } else {
-      res.status(400).json({ success: false, message: "Invalid OTP" });
-    }
-  });
-
-  app.get("/api/profile", (req, res) => {
-    res.json(userProfile || {
-      name: "",
-      dob: "",
-      gender: "",
-      city: "",
-      platform: "",
-      workType: "",
-      workingHours: "",
-      dailyEarnings: "",
-      locationPermission: false,
-      notificationOptIn: false
-    });
-  });
-
-  app.post("/api/profile/autosave", (req, res) => {
-    userProfile = { ...userProfile, ...req.body };
-    console.log("Autosaving profile:", userProfile);
-    res.json({ success: true });
-  });
-
-  app.post("/api/profile/register", (req, res) => {
-    userProfile = { ...req.body, registeredAt: new Date().toISOString() };
-    console.log("Registering profile:", userProfile);
-    res.json({ success: true, profile: userProfile });
-  });
-
-  app.get("/api/dashboard", (req, res) => {
-    // Calculate dynamic premium
-    const totalImpact = triggers.reduce((acc, t) => acc + (t.impact || 0), 0);
-    const dynamicPremium = 45 + totalImpact;
-    
-    res.json({
-      riskScore: "Low",
-      premium: dynamicPremium,
-      premiumReasoning: "Your premium was adjusted by ₹" + totalImpact + " based on 5 hyper-local risk factors.",
-      location: "Andheri East, Mumbai",
-      weatherAlert: "Upcoming Heavy Rainfall warning in your service area. Drive with caution.",
-      triggers: triggers.slice(0, 3)
-    });
-  });
-
-  app.get("/api/monitoring", (req, res) => {
-    res.json({
-      safetyIndex: 84,
-      visibility: "Moderate",
-      traffic: "Heavy",
-      triggers: triggers
-    });
-  });
-
-  app.get("/api/claims", (req, res) => {
-    res.json({
-      autoProcessedRate: "84%",
-      paidThisMonth: "₹1,420",
-      history: claims
-    });
-  });
-
-  app.post("/api/profile/register", (req, res) => {
-    const profile = req.body;
-    users.push(profile);
-    res.json({ success: true, message: "Registration completed" });
-  });
-
-  // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
-  }
-
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
+export interface CreateAppOptions {
+  withFrontend?: boolean;
 }
 
-startServer();
+export async function createApp(options: CreateAppOptions = {}) {
+  const { withFrontend = process.env.NODE_ENV !== 'test' } = options;
+
+  validateJwtConfig();
+  await connectDatabase();
+  await ensureDemoAndAdminAccounts();
+
+  const app = express();
+  app.set('trust proxy', 1);
+
+  const isProd = process.env.NODE_ENV === 'production';
+  app.use(
+    helmet({
+      contentSecurityPolicy: isProd
+        ? {
+            directives: {
+              defaultSrc: ["'self'"],
+              scriptSrc: ["'self'"],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+              fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+              imgSrc: [
+                "'self'",
+                'data:',
+                'blob:',
+                'https://*.tile.openstreetmap.org',
+                'https://*.basemaps.cartocdn.com',
+              ],
+              connectSrc: [
+                "'self'",
+                'https://api.open-meteo.com',
+                'https://air-quality-api.open-meteo.com',
+                'https://geocoding-api.open-meteo.com',
+              ],
+              objectSrc: ["'none'"],
+              frameAncestors: ["'none'"],
+            },
+          }
+        : false,
+      crossOriginEmbedderPolicy: false,
+    })
+  );
+
+  app.use(express.json({ limit: '100kb' }));
+
+  const apiRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => process.env.RATE_LIMIT_DISABLED === 'true',
+    message: { success: false, message: 'Too many API requests, please slow down.' },
+  });
+  app.use('/api', apiRateLimiter);
+
+  // Healthcheck
+  app.get('/api/health', (_req, res) => {
+    const database = isSupabaseConnected()
+      ? 'supabase'
+      : isMongoConnected()
+      ? 'mongodb'
+      : 'local-json-fallback';
+    res.json({
+      status: 'ok',
+      database,
+      supabaseConfigured: isSupabaseConfigured(),
+      supabaseSchemaReady: isSupabaseConnected(),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Structured REST API routes
+  app.use('/api/auth', authRoutes);
+  app.use('/api/auth/admin', adminRoutes);
+  app.use('/api/admin', adminRoutes);
+  app.use('/api/profile', profileRoutes);
+  app.use('/api/policies', policyRoutes);
+  app.use('/api/claims', claimsRoutes);
+  app.use('/api/weather', weatherRoutes);
+  app.use('/api/notifications', notificationsRoutes);
+  app.use('/api/shifts', shiftsRoutes);
+  app.use('/api/wallet', walletRoutes);
+  app.use('/api/rewards', rewardsRoutes);
+  app.use('/api/referrals', referralsRoutes);
+  app.use('/api/assistant', assistantRoutes);
+  app.use('/api/public', publicRoutes);
+  app.use('/api/partner', partnerRoutes);
+  app.use('/api', dashboardRoutes);
+
+  app.use('/uploads', express.static(getUploadsDir()));
+
+  startParametricSweepScheduler();
+  startWeeklyBillingScheduler();
+
+  // Explicit 404 for unknown API paths so they don't fall through to SPA HTML
+  app.use('/api/*', (_req, res) => {
+    res.status(404).json({ success: false, message: 'API endpoint not found' });
+  });
+
+  if (withFrontend) {
+    if (!isProd) {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.join(process.cwd(), 'dist');
+      app.use(express.static(distPath));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
+  }
+
+  // Global JSON error handler
+  app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, _next: NextFunction) => {
+    if (err?.type === 'entity.too.large' || err?.status === 413) {
+      res.status(413).json({ success: false, message: 'Request payload too large (max 100KB).' });
+      return;
+    }
+    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+      res.status(400).json({ success: false, message: 'Malformed JSON in request body.' });
+      return;
+    }
+    console.error('[Server] Unhandled error:', err);
+    res.status(err?.status || 500).json({
+      success: false,
+      message: isProd ? 'Internal server error' : err?.message || 'Internal server error',
+    });
+  });
+
+  return app;
+}
+
+const currentFile = fileURLToPath(import.meta.url);
+const isMainModule =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(currentFile).toLowerCase();
+
+if (isMainModule) {
+  const PORT = Number(process.env.PORT) || 3000;
+  createApp({ withFrontend: true })
+    .then((app) => {
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`InsparX server running on http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to start InsparX server:', err);
+      process.exit(1);
+    });
+}

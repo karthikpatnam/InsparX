@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="insparx-grad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#003fb1" />
+      <stop offset="100%" stop-color="#1a56db" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#insparx-grad)" />
+  <path
+    d="M256 96L128 148V252C128 336 182.4 409.6 256 432C329.6 409.6 384 336 384 252V148L256 96Z"
+    fill="rgba(255,255,255,0.16)"
+    stroke="#ffffff"
+    stroke-width="22"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M272 172L204 268H258L240 344L308 248H254L272 172Z"
+    fill="#ffffff"
+  />
+</svg>
