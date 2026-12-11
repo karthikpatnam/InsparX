@@ -6,6 +6,7 @@ import { createSupabaseAuthClient, getSupabaseClient, isSupabaseConnected } from
 import {
   authenticateJWT,
   AuthenticatedRequest,
+  getJwtSecret,
   hashPassword,
   runDummyPasswordCheck,
   signAuthToken,
@@ -46,6 +47,37 @@ interface OtpEntry {
 }
 
 const otpStore = new Map<string, OtpEntry>();
+
+function signOtpChallenge(phone: string, code: string, expiresAt: number): string {
+  const payload = Buffer.from(JSON.stringify({ phone, expiresAt })).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getJwtSecret())
+    .update(`${payload}:${code}`)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyOtpChallenge(token: string, phone: string, code: string): boolean {
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payloadB64, sig] = parts;
+  try {
+    const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      phone?: string;
+      expiresAt?: number;
+    };
+    if (decoded.phone !== phone || !decoded.expiresAt || decoded.expiresAt < Date.now()) {
+      return false;
+    }
+    const expectedSig = crypto
+      .createHmac('sha256', getJwtSecret())
+      .update(`${payloadB64}:${code}`)
+      .digest('base64url');
+    return timingSafeOtpMatch(expectedSig, sig);
+  } catch {
+    return false;
+  }
+}
 
 export function clearOtpStoreForTests(): void {
   otpStore.clear();
@@ -102,6 +134,120 @@ const otpVerifySchema = z.object({
     .string()
     .trim()
     .regex(/^\d{6}$/, 'Invalid phone number or 6-digit OTP.'),
+  otpToken: z.string().optional(),
+});
+
+const googleAuthSchema = z
+  .object({
+    credential: z.string().min(10).optional(),
+    accessToken: z.string().min(10).optional(),
+  })
+  .refine((data) => Boolean(data.credential || data.accessToken), {
+    message: 'Google credential or access token is required.',
+  });
+
+router.get('/config', (_req, res) => {
+  const googleClientId =
+    process.env.GOOGLE_CLIENT_ID?.trim() || process.env.VITE_GOOGLE_CLIENT_ID?.trim() || null;
+  const supabaseUrl = process.env.SUPABASE_URL?.trim() || null;
+  const supabaseAnonKey =
+    process.env.SUPABASE_ANON_KEY?.trim() || process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || null;
+
+  res.json({
+    success: true,
+    googleClientId,
+    supabaseUrl: supabaseUrl && supabaseAnonKey ? supabaseUrl : null,
+    supabaseAnonKey: supabaseUrl && supabaseAnonKey ? supabaseAnonKey : null,
+  });
+});
+
+router.post('/google', authRateLimiter, validateBody(googleAuthSchema), async (req, res) => {
+  try {
+    const { credential, accessToken } = req.body as z.infer<typeof googleAuthSchema>;
+    let email = '';
+    let name = '';
+    let authProvider: UserRecord['authProvider'] = 'email';
+    let supabaseUserId: string | undefined;
+
+    if (credential) {
+      const verifyRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+      );
+      if (!verifyRes.ok) {
+        res.status(401).json({ success: false, message: 'Invalid or expired Google credential.' });
+        return;
+      }
+      const tokenInfo = (await verifyRes.json()) as {
+        aud?: string;
+        email?: string;
+        email_verified?: string | boolean;
+        name?: string;
+      };
+      const expectedAud =
+        process.env.GOOGLE_CLIENT_ID?.trim() || process.env.VITE_GOOGLE_CLIENT_ID?.trim();
+      if (expectedAud && tokenInfo.aud !== expectedAud) {
+        res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
+        return;
+      }
+      const verified = tokenInfo.email_verified === true || tokenInfo.email_verified === 'true';
+      if (!tokenInfo.email || !verified) {
+        res.status(401).json({ success: false, message: 'Google account email is not verified.' });
+        return;
+      }
+      email = tokenInfo.email.trim().toLowerCase();
+      name = String(tokenInfo.name || '').trim();
+    } else if (accessToken) {
+      if (!isSupabaseConnected()) {
+        res.status(400).json({ success: false, message: 'Supabase OAuth is not configured on server.' });
+        return;
+      }
+      const { data, error } = await getSupabaseClient().auth.getUser(accessToken);
+      if (error || !data?.user?.email) {
+        res.status(401).json({ success: false, message: 'Invalid or expired Google OAuth session.' });
+        return;
+      }
+      email = data.user.email.trim().toLowerCase();
+      name = String(
+        data.user.user_metadata?.full_name || data.user.user_metadata?.name || ''
+      ).trim();
+      supabaseUserId = data.user.id;
+      authProvider = 'supabase';
+    }
+
+    let user = await dataStore.findUserByEmail(email);
+    if (!user) {
+      const headerFp =
+        typeof req.headers['x-device-fingerprint'] === 'string'
+          ? req.headers['x-device-fingerprint'].trim().slice(0, 120)
+          : undefined;
+      user = await dataStore.createUser({
+        id: supabaseUserId,
+        email,
+        name,
+        authProvider,
+        deviceFingerprint: headerFp,
+        lastIp: req.ip || undefined,
+      });
+    } else if (name && !user.name) {
+      user = (await dataStore.updateUser(user.id, { name })) || user;
+    }
+
+    const token = signAuthToken({
+      userId: user.id,
+      email: user.email,
+      phone: user.phone,
+      role: user.role || 'worker',
+    });
+
+    res.json({
+      success: true,
+      token,
+      user: toPublicUser(user),
+    });
+  } catch (error) {
+    console.error('[Auth] google error:', error);
+    res.status(500).json({ success: false, message: 'Google sign-in failed.' });
+  }
 });
 
 router.post('/register', authRateLimiter, validateBody(registerSchema), async (req, res) => {
@@ -253,30 +399,37 @@ router.post('/otp/send', otpRateLimiter, validateBody(otpSendSchema), (req, res)
   const { phone } = req.body as z.infer<typeof otpSendSchema>;
 
   const code = String(crypto.randomInt(100000, 1000000));
-  otpStore.set(phone, { code, expiresAt: Date.now() + OTP_TTL_MS, attempts: 0 });
+  const expiresAt = Date.now() + OTP_TTL_MS;
+  otpStore.set(phone, { code, expiresAt, attempts: 0 });
+  const otpToken = signOtpChallenge(phone, code, expiresAt);
 
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     console.log(`[Auth] OTP for +91 ${phone}: ${code}`);
   }
 
+  const hideDemoOtp = process.env.HIDE_DEMO_OTP === 'true';
+
   res.json({
     success: true,
     message: 'OTP sent successfully',
-    demoOtp: isProd ? undefined : code,
+    otpToken,
+    demoOtp: hideDemoOtp ? undefined : code,
   });
 });
 
 router.post('/otp/verify', otpRateLimiter, validateBody(otpVerifySchema), async (req, res) => {
   try {
-    const { phone, otp } = req.body as z.infer<typeof otpVerifySchema>;
+    const { phone, otp, otpToken } = req.body as z.infer<typeof otpVerifySchema>;
 
     const record = otpStore.get(phone);
     const allowDemoBypass =
       process.env.NODE_ENV !== 'production' && process.env.DEMO_OTP_BYPASS !== 'false';
     const isDevOverride = allowDemoBypass && timingSafeOtpMatch('123456', otp);
+    const isStatelessTokenValid =
+      !record && Boolean(otpToken && verifyOtpChallenge(otpToken, phone, otp));
 
-    if (!isDevOverride) {
+    if (!isDevOverride && !isStatelessTokenValid) {
       if (!record || record.expiresAt < Date.now()) {
         if (record) otpStore.delete(phone);
         res.status(401).json({ success: false, message: 'Invalid or expired OTP.' });

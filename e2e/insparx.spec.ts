@@ -1,11 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+async function signInWithEmail(page: import('@playwright/test').Page, email: string, password: string) {
+  await page.locator('#signin-email').fill(email);
+  await page.locator('#signin-password').fill(password);
+  await page.getByRole('button', { name: /^sign in$/i }).click();
+}
+
 test('Shift Mode -> Admin simulate rain -> Claim paid -> Wallet credited -> Notification shown', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  // 1. Login as demo worker and Go On Shift
-  await page.getByRole('button', { name: /worker demo/i }).click();
+  // 1. Login as worker and Go On Shift
+  await signInWithEmail(page, 'demo.worker@insparx.in', 'Demo@1234');
   await expect(page.getByRole('button', { name: /go on shift/i })).toBeVisible();
 
   // Desktop screenshot (1440px)
@@ -29,8 +35,8 @@ test('Shift Mode -> Admin simulate rain -> Claim paid -> Wallet credited -> Noti
 
   // 2. Logout and login as Admin to simulate HEAVY_RAIN in Mumbai
   await page.getByRole('button', { name: /logout/i }).click();
-  await expect(page.getByRole('button', { name: /admin access/i })).toBeVisible();
-  await page.getByRole('button', { name: /admin access/i }).click();
+  await expect(page.locator('#signin-email')).toBeVisible();
+  await signInWithEmail(page, 'admin@insparx.in', 'Admin@1234');
 
   await page.getByRole('link', { name: 'Admin' }).first().click();
   await expect(page.getByText(/simulate weather event/i)).toBeVisible();
@@ -49,7 +55,8 @@ test('Shift Mode -> Admin simulate rain -> Claim paid -> Wallet credited -> Noti
 
   // 3. Log back in as worker, pay out the approved zero-touch claim, verify wallet credit & notification
   await page.getByRole('button', { name: /logout/i }).click();
-  await page.getByRole('button', { name: /worker demo/i }).click();
+  await expect(page.locator('#signin-email')).toBeVisible();
+  await signInWithEmail(page, 'demo.worker@insparx.in', 'Demo@1234');
 
   await page.getByRole('link', { name: 'Claims' }).first().click();
   const payoutBtn = page.getByRole('button', { name: /instant upi payout/i }).first();

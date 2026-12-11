@@ -2,6 +2,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import crypto from 'crypto';
 import exifr from 'exifr';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import sharp from 'sharp';
 import { getSupabaseClient, isSupabaseConnected } from '../config/db.js';
@@ -14,7 +15,9 @@ export const ALLOWED_EVIDENCE_MIMES = new Set(['image/jpeg', 'image/png', 'image
 
 export function getUploadsDir(): string {
   const custom = process.env.INSPARX_UPLOADS_DIR?.trim();
-  return custom ? path.resolve(custom) : path.join(process.cwd(), 'uploads');
+  if (custom) return path.resolve(custom);
+  if (process.env.VERCEL) return path.join(os.tmpdir(), 'insparx-uploads');
+  return path.join(process.cwd(), 'uploads');
 }
 
 export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {

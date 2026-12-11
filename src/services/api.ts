@@ -72,7 +72,38 @@ async function request<T = any>(url: string, options: RequestInit = {}): Promise
   return data as T;
 }
 
+export const LOGGED_OUT_FLAG_KEY = 'insparx_logged_out';
+
+export function markUserLoggedOut(loggedOut: boolean) {
+  try {
+    if (loggedOut) {
+      sessionStorage.setItem(LOGGED_OUT_FLAG_KEY, '1');
+    } else {
+      sessionStorage.removeItem(LOGGED_OUT_FLAG_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function wasUserJustLoggedOut(): boolean {
+  try {
+    return sessionStorage.getItem(LOGGED_OUT_FLAG_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export const api = {
+  async getAuthConfig() {
+    return request<{
+      success: boolean;
+      googleClientId: string | null;
+      supabaseUrl: string | null;
+      supabaseAnonKey: string | null;
+    }>('/api/auth/config');
+  },
+
   async registerWithEmail(payload: { name?: string; email: string; password: string; phone?: string }) {
     const res = await request<{ success: boolean; token?: string; user?: any; message?: string }>(
       '/api/auth/register',
@@ -83,6 +114,7 @@ export const api = {
     );
     if (res.token) {
       setAuthToken(res.token);
+      markUserLoggedOut(false);
     }
     return res;
   },
@@ -97,27 +129,47 @@ export const api = {
     );
     if (res.token) {
       setAuthToken(res.token);
+      markUserLoggedOut(false);
+    }
+    return res;
+  },
+
+  async loginWithGoogle(payload: { credential?: string; accessToken?: string }) {
+    const res = await request<{ success: boolean; token?: string; user?: any; message?: string }>(
+      '/api/auth/google',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+    if (res.token) {
+      setAuthToken(res.token);
+      markUserLoggedOut(false);
     }
     return res;
   },
 
   async sendOTP(phone: string) {
-    return request<{ success: boolean; message: string; demoOtp?: string }>('/api/auth/otp/send', {
-      method: 'POST',
-      body: JSON.stringify({ phone }),
-    });
+    return request<{ success: boolean; message: string; otpToken?: string; demoOtp?: string }>(
+      '/api/auth/otp/send',
+      {
+        method: 'POST',
+        body: JSON.stringify({ phone }),
+      }
+    );
   },
 
-  async verifyOTP(phone: string, otp: string) {
+  async verifyOTP(phone: string, otp: string, otpToken?: string) {
     const res = await request<{ success: boolean; token?: string; user?: any; message?: string }>(
       '/api/auth/otp/verify',
       {
         method: 'POST',
-        body: JSON.stringify({ phone, otp }),
+        body: JSON.stringify(otpToken ? { phone, otp, otpToken } : { phone, otp }),
       }
     );
     if (res.token) {
       setAuthToken(res.token);
+      markUserLoggedOut(false);
     }
     return res;
   },
@@ -231,6 +283,14 @@ export const api = {
 
   logout() {
     const token = getAuthToken();
+    markUserLoggedOut(true);
+    try {
+      if (typeof navigator !== 'undefined' && navigator.credentials?.preventSilentAccess) {
+        navigator.credentials.preventSilentAccess().catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
     if (token) {
       fetch('/api/auth/logout', {
         method: 'POST',

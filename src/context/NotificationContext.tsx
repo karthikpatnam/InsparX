@@ -71,8 +71,15 @@ export const NotificationProvider: React.FC<{ enabled: boolean; children: React.
 
     refresh();
 
+    let sseFailures = 0;
+    const pollInterval = setInterval(() => {
+      if (!cancelled && getAuthToken()) {
+        refresh();
+      }
+    }, 30000);
+
     const connectSse = async () => {
-      if (cancelled || !getAuthToken()) return;
+      if (cancelled || !getAuthToken() || sseFailures >= 3) return;
       try {
         const { token } = await api.getStreamToken();
         if (cancelled) return;
@@ -87,6 +94,7 @@ export const NotificationProvider: React.FC<{ enabled: boolean; children: React.
 
         es.addEventListener('connected', () => {
           backoffRef.current = 2000;
+          sseFailures = 0;
           if (!cancelled) setConnected(true);
         });
 
@@ -110,11 +118,12 @@ export const NotificationProvider: React.FC<{ enabled: boolean; children: React.
 
         es.onerror = () => {
           setConnected(false);
+          sseFailures += 1;
           es.close();
           if (eventSourceRef.current === es) {
             eventSourceRef.current = null;
           }
-          if (!cancelled && getAuthToken()) {
+          if (!cancelled && getAuthToken() && sseFailures < 3) {
             const delay = backoffRef.current;
             backoffRef.current = Math.min(30000, backoffRef.current * 2);
             reconnectTimerRef.current = setTimeout(connectSse, delay);
@@ -122,7 +131,8 @@ export const NotificationProvider: React.FC<{ enabled: boolean; children: React.
         };
       } catch {
         setConnected(false);
-        if (!cancelled && getAuthToken()) {
+        sseFailures += 1;
+        if (!cancelled && getAuthToken() && sseFailures < 3) {
           const delay = backoffRef.current;
           backoffRef.current = Math.min(30000, backoffRef.current * 2);
           reconnectTimerRef.current = setTimeout(connectSse, delay);
@@ -137,6 +147,7 @@ export const NotificationProvider: React.FC<{ enabled: boolean; children: React.
     return () => {
       cancelled = true;
       setConnected(false);
+      clearInterval(pollInterval);
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       if (eventSourceRef.current) {
         eventSourceRef.current.close();

@@ -16,11 +16,26 @@ export interface AuthenticatedRequest extends Request {
 
 const DEV_JWT_FALLBACK = 'insparx-dev-secret-change-in-production-32chars';
 const DUMMY_SCRYPT_SALT = '00112233445566778899aabbccddeeff';
+let warnedVercelFallback = false;
 
 export function validateJwtConfig(): void {
   if (process.env.NODE_ENV === 'production') {
     const secret = process.env.JWT_SECRET?.trim() || '';
-    if (!secret || secret.length < 32) {
+    if (secret && secret.length < 32) {
+      throw new Error(
+        'FATAL: JWT_SECRET must be set and at least 32 characters long when NODE_ENV=production.'
+      );
+    }
+    if (!secret) {
+      if (process.env.VERCEL) {
+        if (!warnedVercelFallback) {
+          warnedVercelFallback = true;
+          console.warn(
+            '[Auth] JWT_SECRET not set in Vercel environment; using derived deployment fallback secret.'
+          );
+        }
+        return;
+      }
       throw new Error(
         'FATAL: JWT_SECRET must be set and at least 32 characters long when NODE_ENV=production.'
       );
@@ -28,9 +43,18 @@ export function validateJwtConfig(): void {
   }
 }
 
-function getJwtSecret(): string {
+export function getJwtSecret(): string {
   validateJwtConfig();
-  return process.env.JWT_SECRET?.trim() || DEV_JWT_FALLBACK;
+  const explicit = process.env.JWT_SECRET?.trim();
+  if (explicit) return explicit;
+  if (process.env.VERCEL) {
+    const seed =
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+      process.env.VERCEL_PROJECT_ID?.trim() ||
+      DEV_JWT_FALLBACK;
+    return crypto.createHash('sha256').update(`insparx-vercel:${seed}`).digest('hex');
+  }
+  return DEV_JWT_FALLBACK;
 }
 
 export function hashPassword(password: string): string {

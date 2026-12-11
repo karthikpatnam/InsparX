@@ -114,6 +114,29 @@ function AppShell() {
       navigate('/', { replace: true });
     });
 
+    const hash = window.location.hash || '';
+    const hashParams = hash.startsWith('#') ? new URLSearchParams(hash.slice(1)) : null;
+    const oauthAccessToken = hashParams?.get('access_token');
+    if (oauthAccessToken) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      api
+        .loginWithGoogle({ accessToken: oauthAccessToken })
+        .then((res) => {
+          if (res?.user) {
+            setIsLoggedIn(true);
+            setIsOnboarded(Boolean(res.user.onboarded));
+            setCurrentUser(res.user);
+          }
+        })
+        .catch(() => {
+          // Stay on login page if OAuth exchange fails
+        })
+        .finally(() => {
+          setCheckingSession(false);
+        });
+      return;
+    }
+
     const token = getAuthToken();
     if (!token) {
       setCheckingSession(false);

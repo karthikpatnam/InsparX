@@ -52,8 +52,8 @@ export async function createApp(options: CreateAppOptions = {}) {
         ? {
             directives: {
               defaultSrc: ["'self'"],
-              scriptSrc: ["'self'"],
-              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+              scriptSrc: ["'self'", 'https://accounts.google.com'],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com'],
               fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
               imgSrc: [
                 "'self'",
@@ -61,13 +61,17 @@ export async function createApp(options: CreateAppOptions = {}) {
                 'blob:',
                 'https://*.tile.openstreetmap.org',
                 'https://*.basemaps.cartocdn.com',
+                'https://*.googleusercontent.com',
               ],
               connectSrc: [
                 "'self'",
                 'https://api.open-meteo.com',
                 'https://air-quality-api.open-meteo.com',
                 'https://geocoding-api.open-meteo.com',
+                'https://accounts.google.com',
+                'https://oauth2.googleapis.com',
               ],
+              frameSrc: ["'self'", 'https://accounts.google.com'],
               objectSrc: ["'none'"],
               frameAncestors: ["'none'"],
             },
@@ -125,8 +129,10 @@ export async function createApp(options: CreateAppOptions = {}) {
 
   app.use('/uploads', express.static(getUploadsDir()));
 
-  startParametricSweepScheduler();
-  startWeeklyBillingScheduler();
+  if (!process.env.VERCEL) {
+    startParametricSweepScheduler();
+    startWeeklyBillingScheduler();
+  }
 
   // Explicit 404 for unknown API paths so they don't fall through to SPA HTML
   app.use('/api/*', (_req, res) => {

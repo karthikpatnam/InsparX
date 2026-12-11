@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 import {
@@ -75,7 +76,9 @@ let initializedForDir: string | null = null;
 
 function getDataDir(): string {
   const configured = process.env.INSPARX_DATA_DIR?.trim();
-  return configured ? path.resolve(configured) : path.join(process.cwd(), 'data');
+  if (configured) return path.resolve(configured);
+  if (process.env.VERCEL) return path.join(os.tmpdir(), 'insparx-data');
+  return path.join(process.cwd(), 'data');
 }
 
 function getStorePath(): string {
