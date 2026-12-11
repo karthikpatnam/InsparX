@@ -4,7 +4,6 @@ import exifr from 'exifr';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import sharp from 'sharp';
 import { getSupabaseClient, isSupabaseConnected } from '../config/db.js';
 import { AiVerificationResult, ClaimRecord, EvidencePhotoRecord } from '../models/schemas.js';
 import { CityCoordinates, resolveCityCoordinates } from './weatherService.js';
@@ -69,6 +68,7 @@ export function evaluateExifFlags(
 
 export async function computePerceptualHash(buffer: Buffer): Promise<string> {
   try {
+    const { default: sharp } = await import('sharp');
     const { data } = await sharp(buffer)
       .greyscale()
       .resize(9, 8, { fit: 'fill' })
@@ -137,6 +137,7 @@ export async function extractExifMetadata(buffer: Buffer): Promise<{
 
 export async function stripExifMetadata(buffer: Buffer, mimeType: string): Promise<Buffer> {
   try {
+    const { default: sharp } = await import('sharp');
     const pipeline = sharp(buffer).rotate();
     if (mimeType === 'image/png') {
       return await pipeline.png().toBuffer();

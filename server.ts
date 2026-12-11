@@ -176,8 +176,9 @@ export async function createApp(options: CreateAppOptions = {}) {
   return app;
 }
 
-const currentFile = fileURLToPath(import.meta.url);
+const currentFile = typeof import.meta?.url === 'string' ? fileURLToPath(import.meta.url) : '';
 const isMainModule =
+  Boolean(currentFile) &&
   Boolean(process.argv[1]) &&
   path.resolve(process.argv[1]).toLowerCase() === path.resolve(currentFile).toLowerCase();
 

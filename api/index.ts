@@ -1,11 +1,13 @@
 import type { Express, Request, Response } from 'express';
-import { createApp } from '../server.js';
 
 let appPromise: Promise<Express> | null = null;
 
-function getApp(): Promise<Express> {
+async function getApp(): Promise<Express> {
   if (!appPromise) {
-    appPromise = createApp({ withFrontend: false }).catch((err) => {
+    appPromise = (async () => {
+      const { createApp } = await import('../server.js');
+      return createApp({ withFrontend: false });
+    })().catch((err) => {
       appPromise = null;
       throw err;
     });
@@ -14,6 +16,17 @@ function getApp(): Promise<Express> {
 }
 
 export default async function handler(req: Request, res: Response) {
-  const app = await getApp();
-  return app(req, res);
+  try {
+    const app = await getApp();
+    return app(req, res);
+  } catch (err) {
+    console.error('[Vercel API] Invocation error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({
+        success: false,
+        message: 'Server initialization error',
+        detail: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
 }

@@ -1,12 +1,18 @@
-import { createRequire } from 'module';
 import type webpushTypes from 'web-push';
 import { dataStore } from './dataStore.js';
 
-const require = createRequire(import.meta.url);
-const webpush = require('web-push') as typeof webpushTypes;
-
 let vapidConfigured = false;
 let lastConfiguredKeyPair = '';
+
+async function getWebPush(): Promise<typeof webpushTypes | null> {
+  try {
+    const mod = await import('web-push');
+    return ((mod as unknown as { default?: typeof webpushTypes }).default || mod) as typeof webpushTypes;
+  } catch (err) {
+    console.warn('[WebPush] web-push unavailable:', (err as Error).message);
+    return null;
+  }
+}
 
 export function isVapidConfigured(): boolean {
   const pub = process.env.VAPID_PUBLIC_KEY?.trim() || '';
@@ -18,7 +24,7 @@ export function getVapidPublicKey(): string | null {
   return isVapidConfigured() ? process.env.VAPID_PUBLIC_KEY!.trim() : null;
 }
 
-function ensureVapidConfigured(): boolean {
+async function ensureVapidConfigured(webpush: typeof webpushTypes): Promise<boolean> {
   if (!isVapidConfigured()) return false;
   const pub = process.env.VAPID_PUBLIC_KEY!.trim();
   const priv = process.env.VAPID_PRIVATE_KEY!.trim();
@@ -41,7 +47,8 @@ export async function sendPushToUser(
   userId: string,
   payload: { title: string; body: string; url?: string; tag?: string }
 ): Promise<{ sent: number; fallbackInAppOnly: boolean }> {
-  if (!ensureVapidConfigured()) {
+  const webpush = await getWebPush();
+  if (!webpush || !(await ensureVapidConfigured(webpush))) {
     return { sent: 0, fallbackInAppOnly: true };
   }
 

@@ -70,32 +70,36 @@ export async function ensureDemoAndAdminAccounts(): Promise<void> {
   ];
 
   for (const acc of accounts) {
-    const existing = await dataStore.findUserByEmail(acc.email);
-    if (existing) continue;
+    try {
+      const existing = await dataStore.findUserByEmail(acc.email);
+      if (existing) continue;
 
-    const user = await dataStore.createUser({
-      email: acc.email,
-      phone: acc.phone,
-      name: acc.name,
-      role: acc.role,
-      passwordHash: hashPassword(acc.password),
-      authProvider: 'email',
-      dob: '1997-06-15',
-      gender: 'Male',
-      city: acc.city,
-      platform: acc.platform,
-      workType: acc.workType,
-      workingHours: acc.workingHours,
-      dailyEarnings: acc.dailyEarnings,
-      locationPermission: true,
-      notificationOptIn: true,
-      onboarded: true,
-      behavioral: acc.behavioral,
-    });
+      const user = await dataStore.createUser({
+        email: acc.email,
+        phone: acc.phone,
+        name: acc.name,
+        role: acc.role,
+        passwordHash: hashPassword(acc.password),
+        authProvider: 'email',
+        dob: '1997-06-15',
+        gender: 'Male',
+        city: acc.city,
+        platform: acc.platform,
+        workType: acc.workType,
+        workingHours: acc.workingHours,
+        dailyEarnings: acc.dailyEarnings,
+        locationPermission: true,
+        notificationOptIn: true,
+        onboarded: true,
+        behavioral: acc.behavioral,
+      });
 
-    const { policy } = await createOrRefreshPolicyForUser(user, acc.tier, []);
-    await dataStore.upsertPolicy(policy);
-    await dataStore.seedClaimsIfEmpty(user.id);
-    console.log(`[Seed] Ready ${acc.role} account: ${acc.email}`);
+      const { policy } = await createOrRefreshPolicyForUser(user, acc.tier, []);
+      await dataStore.upsertPolicy(policy);
+      await dataStore.seedClaimsIfEmpty(user.id);
+      console.log(`[Seed] Ready ${acc.role} account: ${acc.email}`);
+    } catch (err) {
+      console.warn(`[Seed] Skipped ${acc.email}:`, (err as Error).message);
+    }
   }
 }
