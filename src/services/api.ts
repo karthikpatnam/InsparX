@@ -52,8 +52,13 @@ async function request<T = any>(url: string, options: RequestInit = {}): Promise
 
   const data = await response.json().catch(() => ({}));
 
+  const isSessionEndpoint =
+    url === '/api/auth/me' || url === '/api/dashboard' || url === '/api/profile';
+  const isOrphanedSession =
+    response.status === 404 && data?.message === 'User not found' && isSessionEndpoint;
+
   if (
-    response.status === 401 &&
+    (response.status === 401 || isOrphanedSession) &&
     url !== '/api/auth/otp/verify' &&
     url !== '/api/auth/login' &&
     url !== '/api/auth/register'
@@ -62,7 +67,11 @@ async function request<T = any>(url: string, options: RequestInit = {}): Promise
     if (unauthorizedHandler) {
       unauthorizedHandler();
     }
-    throw new Error(data.message || 'Session expired. Please log in again.');
+    throw new Error(
+      isOrphanedSession
+        ? 'Your session is no longer active. Please sign in again.'
+        : data.message || 'Session expired. Please log in again.'
+    );
   }
 
   if (!response.ok) {

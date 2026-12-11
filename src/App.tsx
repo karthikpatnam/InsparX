@@ -77,6 +77,7 @@ function AppShell() {
   const [isOnboarded, setIsOnboarded] = useState(false);
   const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [authBannerError, setAuthBannerError] = useState<string | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(THEME_KEY);
@@ -123,13 +124,14 @@ function AppShell() {
         .loginWithGoogle({ accessToken: oauthAccessToken })
         .then((res) => {
           if (res?.user) {
+            setAuthBannerError(null);
             setIsLoggedIn(true);
             setIsOnboarded(Boolean(res.user.onboarded));
             setCurrentUser(res.user);
           }
         })
-        .catch(() => {
-          // Stay on login page if OAuth exchange fails
+        .catch((err) => {
+          setAuthBannerError((err as Error)?.message || 'Google sign-in could not be completed.');
         })
         .finally(() => {
           setCheckingSession(false);
@@ -198,7 +200,7 @@ function AppShell() {
     return (
       <>
         <Toaster position="top-right" offset={{ top: 72 }} richColors closeButton />
-        <LoginPage onLogin={handleLogin} />
+        <LoginPage onLogin={handleLogin} initialError={authBannerError} />
       </>
     );
   }

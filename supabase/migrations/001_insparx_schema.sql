@@ -6,7 +6,7 @@ create table if not exists public.insparx_users (
   phone text,
   email text,
   password_hash text,
-  role text not null default 'worker' check (role in ('worker', 'admin')),
+  role text not null default 'worker' check (role in ('worker', 'admin', 'partner')),
   auth_provider text not null default 'otp' check (auth_provider in ('otp', 'email', 'supabase')),
   name text not null default '',
   dob text not null default '',
@@ -23,6 +23,23 @@ create table if not exists public.insparx_users (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.insparx_users
+  alter column phone drop not null;
+
+alter table public.insparx_users
+  add column if not exists email text,
+  add column if not exists password_hash text,
+  add column if not exists role text not null default 'worker',
+  add column if not exists auth_provider text not null default 'otp';
+
+alter table public.insparx_users drop constraint if exists insparx_users_role_check;
+alter table public.insparx_users
+  add constraint insparx_users_role_check check (role in ('worker', 'admin', 'partner'));
+
+alter table public.insparx_users drop constraint if exists insparx_users_auth_provider_check;
+alter table public.insparx_users
+  add constraint insparx_users_auth_provider_check check (auth_provider in ('otp', 'email', 'supabase'));
 
 create unique index if not exists insparx_users_phone_unique_idx
   on public.insparx_users (phone)

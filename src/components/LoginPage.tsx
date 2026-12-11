@@ -11,6 +11,7 @@ interface LoginPageProps {
     role?: 'worker' | 'admin' | 'partner';
     onboarded?: boolean;
   }) => void;
+  initialError?: string | null;
 }
 
 type AuthView = 'signin' | 'signup' | 'otp';
@@ -143,7 +144,7 @@ function isLikelyPhoneInput(raw: string): boolean {
   return digits.length >= 6 && digits.length <= 12;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = null }) => {
   const [view, setView] = useState<AuthView>('signin');
 
   // Form fields
@@ -185,7 +186,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   } | null>(null);
   const [lastAccount, setLastAccount] = useState<SavedAccountHint | null>(() => loadAccountHint());
 
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
   const [loading, setLoading] = useState(false);
 
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
@@ -225,6 +226,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     const label = score <= 1 ? 'Weak' : score === 2 ? 'Good' : 'Strong';
     return { hasLength, hasLetter, hasNumber, score, label };
   }, [password]);
+
+  useEffect(() => {
+    if (initialError) {
+      setError(initialError);
+    }
+  }, [initialError]);
 
   useEffect(() => {
     if (resendTimer <= 0) return;

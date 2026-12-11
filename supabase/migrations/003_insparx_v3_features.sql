@@ -1,6 +1,10 @@
 -- InsparX v3 Features Migration (Idempotent)
 -- Safe to re-run multiple times in Supabase SQL Editor.
 
+alter table public.insparx_users drop constraint if exists insparx_users_role_check;
+alter table public.insparx_users
+  add constraint insparx_users_role_check check (role in ('worker', 'admin', 'partner'));
+
 alter table public.insparx_users
   add column if not exists nominee jsonb,
   add column if not exists referral_code text,

@@ -7,6 +7,18 @@ let supabaseReady = false;
 let supabaseV2Ready = false;
 let supabaseV3Ready = false;
 
+function getSupabaseUrl(): string {
+  return process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || '';
+}
+
+function getSupabaseServiceKey(): string {
+  return (
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.SUPABASE_SECRET_KEY?.trim() ||
+    ''
+  );
+}
+
 export async function connectDatabase(): Promise<boolean> {
   if (process.env.NODE_ENV === 'test' && process.env.INSPARX_DATA_DIR) {
     supabaseClient = null;
@@ -17,8 +29,8 @@ export async function connectDatabase(): Promise<boolean> {
     return false;
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL?.trim();
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const supabaseUrl = getSupabaseUrl();
+  const supabaseServiceKey = getSupabaseServiceKey();
 
   if (supabaseUrl && supabaseServiceKey) {
     try {
@@ -108,7 +120,7 @@ export function isSupabaseV3Connected(): boolean {
 }
 
 export function isSupabaseConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
+  return Boolean(getSupabaseUrl() && getSupabaseServiceKey());
 }
 
 export function hasSupabaseClient(): boolean {
@@ -123,11 +135,13 @@ export function getSupabaseClient(): SupabaseClient {
 }
 
 export function createSupabaseAuthClient(): SupabaseClient {
-  const url = process.env.SUPABASE_URL?.trim();
+  const url = getSupabaseUrl();
   const key =
     process.env.SUPABASE_ANON_KEY?.trim() ||
     process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    getSupabaseServiceKey();
   if (!url || !key) {
     throw new Error('Supabase auth credentials are not configured');
   }
