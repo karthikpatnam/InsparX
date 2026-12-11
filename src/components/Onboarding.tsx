@@ -85,18 +85,19 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
         return (
           <motion.div
             key="step1"
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+            className="space-y-5"
           >
-            <div className="space-y-2">
-              <h2 className="text-2xl font-headline font-bold text-on-surface">Personal Details</h2>
-              <p className="text-secondary text-sm">Let's start with the basics to set up your policy profile.</p>
+            <div className="space-y-1">
+              <h2 className="text-xl font-headline font-bold text-ink">Personal Details</h2>
+              <p className="text-ink-2 text-sm">Set up your rider policy profile.</p>
             </div>
             <div className="space-y-4">
-              <div className="space-y-1">
-                <label htmlFor="onb-name" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-name" className="block text-xs font-semibold text-ink-2">
                   Full Name
                 </label>
                 <input
@@ -106,11 +107,11 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   value={formData.name}
                   onChange={(e) => updateField('name', e.target.value)}
                   placeholder="e.g. Rahul Sharma"
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface focus:ring-2 focus:ring-primary transition-all"
+                  className="w-full insparx-input px-3.5 text-sm"
                 />
               </div>
-              <div className="space-y-1">
-                <label htmlFor="onb-dob" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-dob" className="block text-xs font-semibold text-ink-2">
                   Date of Birth
                 </label>
                 <input
@@ -118,21 +119,21 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   type="date"
                   value={formData.dob}
                   onChange={(e) => updateField('dob', e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface focus:ring-2 focus:ring-primary transition-all"
+                  className="w-full insparx-input px-3.5 text-sm"
                 />
               </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">Gender</label>
-                <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-ink-2">Gender</label>
+                <div className="grid grid-cols-3 gap-2.5">
                   {['Male', 'Female', 'Other'].map((g) => (
                     <button
                       type="button"
                       key={g}
                       onClick={() => updateField('gender', g)}
-                      className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                      className={`min-h-[44px] px-3 rounded-lg text-sm font-semibold border transition-colors ${
                         formData.gender === g
-                          ? 'bg-primary text-white shadow-lg'
-                          : 'bg-surface-container-low text-secondary hover:bg-surface-container-high'
+                          ? 'bg-accent text-accent-ink border-accent'
+                          : 'bg-paper-2 text-ink-2 border-rule hover:bg-paper-3 hover:text-ink'
                       }`}
                     >
                       {g}
@@ -147,18 +148,19 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
         return (
           <motion.div
             key="step2"
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+            className="space-y-5"
           >
-            <div className="space-y-2">
-              <h2 className="text-2xl font-headline font-bold text-on-surface">Work Details</h2>
-              <p className="text-secondary text-sm">Tell us about your gig platform and delivery zone.</p>
+            <div className="space-y-1">
+              <h2 className="text-xl font-headline font-bold text-ink">Work Details</h2>
+              <p className="text-ink-2 text-sm">Tell us about your gig platform and delivery zone.</p>
             </div>
             <div className="space-y-4">
-              <div className="space-y-1">
-                <label htmlFor="onb-city" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-city" className="block text-xs font-semibold text-ink-2">
                   City
                 </label>
                 <input
@@ -167,18 +169,18 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   value={formData.city}
                   onChange={(e) => updateField('city', e.target.value)}
                   placeholder="e.g. Mumbai"
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface focus:ring-2 focus:ring-primary transition-all"
+                  className="w-full insparx-input px-3.5 text-sm"
                 />
               </div>
-              <div className="space-y-1">
-                <label htmlFor="onb-platform" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-platform" className="block text-xs font-semibold text-ink-2">
                   Primary Platform
                 </label>
                 <select
                   id="onb-platform"
                   value={formData.platform}
                   onChange={(e) => updateField('platform', e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface focus:ring-2 focus:ring-primary transition-all appearance-none"
+                  className="w-full insparx-input px-3.5 text-sm"
                 >
                   <option value="">Select Platform</option>
                   <option value="Swiggy">Swiggy</option>
@@ -191,18 +193,18 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   <option value="Other">Other</option>
                 </select>
               </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">Work Type</label>
-                <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-ink-2">Work Type</label>
+                <div className="grid grid-cols-2 gap-2.5">
                   {['Part-time', 'Full-Time'].map((t) => (
                     <button
                       type="button"
                       key={t}
                       onClick={() => updateField('workType', t)}
-                      className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                      className={`min-h-[44px] px-3 rounded-lg text-sm font-semibold border transition-colors ${
                         formData.workType === t
-                          ? 'bg-primary text-white shadow-lg'
-                          : 'bg-surface-container-low text-secondary hover:bg-surface-container-high'
+                          ? 'bg-accent text-accent-ink border-accent'
+                          : 'bg-paper-2 text-ink-2 border-rule hover:bg-paper-3 hover:text-ink'
                       }`}
                     >
                       {t}
@@ -217,20 +219,21 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
         return (
           <motion.div
             key="step3"
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+            className="space-y-5"
           >
-            <div className="space-y-2">
-              <h2 className="text-2xl font-headline font-bold text-on-surface">Activity & Behavioral Baseline</h2>
-              <p className="text-secondary text-sm">
-                Used by our AI engine to compute your risk tier and dynamic weekly premium.
+            <div className="space-y-1">
+              <h2 className="text-xl font-headline font-bold text-ink">Activity &amp; Behavioral Baseline</h2>
+              <p className="text-ink-2 text-sm">
+                Used to compute your risk tier and dynamic weekly premium.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label htmlFor="onb-hours" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-hours" className="block text-xs font-semibold text-ink-2">
                   Hours / Day
                 </label>
                 <input
@@ -240,11 +243,11 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   max={16}
                   value={formData.workingHours}
                   onChange={(e) => updateField('workingHours', e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface"
+                  className="w-full insparx-input px-3.5 text-sm tabular-nums"
                 />
               </div>
-              <div className="space-y-1">
-                <label htmlFor="onb-earnings" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-earnings" className="block text-xs font-semibold text-ink-2">
                   Daily Earnings (₹)
                 </label>
                 <input
@@ -254,11 +257,11 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   max={10000}
                   value={formData.dailyEarnings}
                   onChange={(e) => updateField('dailyEarnings', e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface"
+                  className="w-full insparx-input px-3.5 text-sm tabular-nums"
                 />
               </div>
-              <div className="space-y-1">
-                <label htmlFor="onb-trips" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-trips" className="block text-xs font-semibold text-ink-2">
                   Avg Daily Trips
                 </label>
                 <input
@@ -268,11 +271,11 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   max={80}
                   value={formData.behavioral.avgDailyTrips}
                   onChange={(e) => updateBehavioral('avgDailyTrips', Number(e.target.value))}
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface"
+                  className="w-full insparx-input px-3.5 text-sm tabular-nums"
                 />
               </div>
-              <div className="space-y-1">
-                <label htmlFor="onb-night" className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+              <div className="space-y-1.5">
+                <label htmlFor="onb-night" className="block text-xs font-semibold text-ink-2">
                   Night Shift %
                 </label>
                 <input
@@ -282,24 +285,24 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   max={100}
                   value={formData.behavioral.nightShiftRatio}
                   onChange={(e) => updateBehavioral('nightShiftRatio', Number(e.target.value))}
-                  className="w-full bg-surface-container-low border border-outline-variant/50 rounded-2xl p-4 text-on-surface"
+                  className="w-full insparx-input px-3.5 text-sm tabular-nums"
                 />
               </div>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-secondary uppercase tracking-widest pl-1">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-ink-2">
                 Primary Operating Zone Risk
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
                 {(['Low', 'Moderate', 'High'] as const).map((z) => (
                   <button
                     type="button"
                     key={z}
                     onClick={() => updateBehavioral('zoneRiskLevel', z)}
-                    className={`p-3 rounded-xl text-sm font-bold transition-all ${
+                    className={`min-h-[44px] px-3 rounded-lg text-sm font-semibold border transition-colors ${
                       formData.behavioral.zoneRiskLevel === z
-                        ? 'bg-primary text-white shadow-lg'
-                        : 'bg-surface-container-low text-secondary hover:bg-surface-container-high'
+                        ? 'bg-accent text-accent-ink border-accent'
+                        : 'bg-paper-2 text-ink-2 border-rule hover:bg-paper-3 hover:text-ink'
                     }`}
                   >
                     {z}
@@ -313,24 +316,25 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
         return (
           <motion.div
             key="step4"
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+            className="space-y-5"
           >
-            <div className="space-y-2">
-              <h2 className="text-2xl font-headline font-bold text-on-surface">Telemetry Permissions</h2>
-              <p className="text-secondary text-sm">Enable automated weather & route verification for zero-touch payouts.</p>
+            <div className="space-y-1">
+              <h2 className="text-xl font-headline font-bold text-ink">Telemetry Permissions</h2>
+              <p className="text-ink-2 text-sm">Enable automated weather &amp; route verification for zero-touch payouts.</p>
             </div>
-            <div className="space-y-4">
-              <div className="bg-surface-container-low p-5 rounded-2xl flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="bg-primary/10 p-3 rounded-xl text-primary">
+            <div className="divide-y divide-rule border border-rule rounded-xl overflow-hidden bg-paper-2">
+              <div className="p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="bg-accent-soft p-2.5 rounded-lg text-accent-text shrink-0">
                     <Icons.MapPin className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-on-surface text-sm">Location Telemetry</h4>
-                    <p className="text-[11px] text-secondary">Required for hyper-local rain & disruption triggers.</p>
+                    <h3 className="font-semibold text-ink text-sm">Location Telemetry</h3>
+                    <p className="text-xs text-ink-2">Required for hyper-local rain &amp; disruption triggers.</p>
                   </div>
                 </div>
                 <button
@@ -339,25 +343,25 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   aria-checked={formData.locationPermission}
                   aria-label="Location Telemetry"
                   onClick={() => updateField('locationPermission', !formData.locationPermission)}
-                  className={`w-12 h-6 rounded-full transition-all relative ${
-                    formData.locationPermission ? 'bg-primary' : 'bg-outline-variant'
+                  className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${
+                    formData.locationPermission ? 'bg-accent' : 'bg-rule-2'
                   }`}
                 >
-                  <div
-                    className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${
-                      formData.locationPermission ? 'left-7' : 'left-1'
+                  <span
+                    className={`block w-4 h-4 bg-surface rounded-full transition-transform ${
+                      formData.locationPermission ? 'translate-x-6' : 'translate-x-1'
                     }`}
-                  ></div>
+                  />
                 </button>
               </div>
-              <div className="bg-surface-container-low p-5 rounded-2xl flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="bg-primary/10 p-3 rounded-xl text-primary">
+              <div className="p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="bg-accent-soft p-2.5 rounded-lg text-accent-text shrink-0">
                     <Icons.Bell className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-on-surface text-sm">Instant Payout Alerts</h4>
-                    <p className="text-[11px] text-secondary">Real-time notifications for approved claims.</p>
+                    <h3 className="font-semibold text-ink text-sm">Instant Payout Alerts</h3>
+                    <p className="text-xs text-ink-2">Real-time notifications for approved claims.</p>
                   </div>
                 </div>
                 <button
@@ -366,15 +370,15 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
                   aria-checked={formData.notificationOptIn}
                   aria-label="Instant Payout Alerts"
                   onClick={() => updateField('notificationOptIn', !formData.notificationOptIn)}
-                  className={`w-12 h-6 rounded-full transition-all relative ${
-                    formData.notificationOptIn ? 'bg-primary' : 'bg-outline-variant'
+                  className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${
+                    formData.notificationOptIn ? 'bg-accent' : 'bg-rule-2'
                   }`}
                 >
-                  <div
-                    className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${
-                      formData.notificationOptIn ? 'left-7' : 'left-1'
+                  <span
+                    className={`block w-4 h-4 bg-surface rounded-full transition-transform ${
+                      formData.notificationOptIn ? 'translate-x-6' : 'translate-x-1'
                     }`}
-                  ></div>
+                  />
                 </button>
               </div>
             </div>
@@ -386,22 +390,26 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-xl insparx-card p-6 sm:p-10 flex flex-col">
-        <div className="flex justify-between items-center mb-8">
+    <div className="min-h-screen bg-paper flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-xl insparx-card p-6 sm:p-8 flex flex-col">
+        <div className="flex justify-between items-center mb-6 pb-4 border-b border-rule">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-primary rounded-xl flex items-center justify-center text-white">
-              <Icons.Shield className="w-5 h-5" />
+            <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center text-accent-ink">
+              <Icons.Shield className="w-4 h-4" />
             </div>
-            <span className="font-headline font-extrabold text-lg tracking-tight text-on-surface">InsparX</span>
+            <span className="font-headline font-bold text-lg tracking-tight text-ink">InsparX</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-secondary">Step {step}/{totalSteps}</span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-semibold text-ink-2 tabular-nums">
+              Step {step} of {totalSteps}
+            </span>
             <div className="flex gap-1">
               {[1, 2, 3, 4].map((s) => (
                 <div
                   key={s}
-                  className={`h-1.5 rounded-full transition-all ${s <= step ? 'w-6 bg-primary' : 'w-2 bg-outline-variant'}`}
+                  className={`h-1.5 w-5 rounded-full transition-colors ${
+                    s <= step ? 'bg-accent' : 'bg-rule'
+                  }`}
                 />
               ))}
             </div>
@@ -413,7 +421,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
         </div>
 
         {error && (
-          <div role="alert" className="mt-4 bg-error-container text-error text-xs font-bold px-4 py-3 rounded-xl">
+          <div role="alert" className="mt-4 bg-error-soft border border-error-rule text-error-ink text-xs font-semibold px-4 py-3 rounded-lg">
             {error}
           </div>
         )}
@@ -423,7 +431,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
             <button
               type="button"
               onClick={handleBack}
-              className="flex-1 bg-surface-container-high text-on-surface py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 min-h-[48px]"
+              className="flex-1 bg-paper-2 hover:bg-paper-3 text-ink border border-rule py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 min-h-[44px] transition-colors"
             >
               <Icons.ArrowLeft className="w-4 h-4" />
               Back
@@ -433,9 +441,9 @@ export const Onboarding: React.FC<OnboardingProps> = ({ initialName = '', onComp
             type="button"
             onClick={handleNext}
             disabled={loading || (step === 1 && !formData.name.trim()) || (step === 2 && (!formData.city.trim() || !formData.platform))}
-            className="flex-[2] bg-primary hover:bg-primary-container text-on-primary py-3.5 rounded-2xl font-bold text-sm shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
+            className="flex-[2] bg-accent hover:bg-accent-hover text-accent-ink py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-55 min-h-[44px] transition-colors"
           >
-            {loading ? 'Provisioning Policy...' : step === totalSteps ? 'Complete Setup' : 'Continue'}
+            {loading ? 'Provisioning Policy…' : step === totalSteps ? 'Complete Setup' : 'Continue'}
             {!loading && <Icons.ArrowRight className="w-4 h-4" />}
           </button>
         </div>

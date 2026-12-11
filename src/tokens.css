@@ -1,0 +1,194 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Utilitarian Fintech · modes: light+dark · built: the project · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, shared app chrome across routes; differentiated each screen by its primary ledger/telemetry object while holding one 1px hairline system */
+
+@theme static {
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --color-paper: var(--insparx-paper);
+  --color-paper-2: var(--insparx-paper-2);
+  --color-paper-3: var(--insparx-paper-3);
+  --color-surface: var(--insparx-surface);
+  --color-ink: var(--insparx-ink);
+  --color-ink-2: var(--insparx-ink-2);
+  --color-muted: var(--insparx-muted);
+  --color-rule: var(--insparx-rule);
+  --color-rule-2: var(--insparx-rule-2);
+
+  --color-accent: var(--insparx-accent);
+  --color-accent-hover: var(--insparx-accent-hover);
+  --color-accent-ink: var(--insparx-accent-ink);
+  --color-accent-soft: var(--insparx-accent-soft);
+  --color-accent-text: var(--insparx-accent-text);
+  --color-focus: var(--insparx-focus);
+
+  --color-brand-navy: var(--insparx-brand-navy);
+  --color-brand-navy-ink: var(--insparx-brand-navy-ink);
+
+  --color-success: var(--insparx-success);
+  --color-success-soft: var(--insparx-success-soft);
+  --color-success-ink: var(--insparx-success-ink);
+  --color-success-rule: var(--insparx-success-rule);
+
+  --color-warning: var(--insparx-warning);
+  --color-warning-soft: var(--insparx-warning-soft);
+  --color-warning-ink: var(--insparx-warning-ink);
+  --color-warning-rule: var(--insparx-warning-rule);
+
+  --color-error: var(--insparx-error);
+  --color-error-soft: var(--insparx-error-soft);
+  --color-error-ink: var(--insparx-error-ink);
+  --color-error-rule: var(--insparx-error-rule);
+  --color-error-container: var(--insparx-error-soft);
+
+  --color-info: var(--insparx-info);
+  --color-info-soft: var(--insparx-info-soft);
+  --color-info-ink: var(--insparx-info-ink);
+  --color-info-rule: var(--insparx-info-rule);
+  --color-scrim: var(--insparx-scrim);
+
+  /* Aliases kept for existing component semantics */
+  --color-primary: var(--insparx-accent);
+  --color-primary-container: var(--insparx-accent-hover);
+  --color-on-primary: var(--insparx-accent-ink);
+  --color-secondary: var(--insparx-ink-2);
+  --color-secondary-container: var(--insparx-paper-3);
+  --color-tertiary: var(--insparx-warning-ink);
+  --color-background: var(--insparx-paper);
+  --color-surface-container: var(--insparx-paper-2);
+  --color-surface-container-low: var(--insparx-paper-2);
+  --color-surface-container-high: var(--insparx-paper-3);
+  --color-surface-container-highest: var(--insparx-rule);
+  --color-surface-container-lowest: var(--insparx-surface);
+  --color-on-surface: var(--insparx-ink);
+  --color-on-surface-variant: var(--insparx-ink-2);
+  --color-outline: var(--insparx-muted);
+  --color-outline-variant: var(--insparx-rule);
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+}
+
+:root {
+  --insparx-paper: oklch(97.8% 0.004 258);
+  --insparx-paper-2: oklch(95.2% 0.006 258);
+  --insparx-paper-3: oklch(92.4% 0.008 258);
+  --insparx-surface: oklch(99.2% 0.002 258);
+  --insparx-ink: oklch(19% 0.016 258);
+  --insparx-ink-2: oklch(42% 0.014 258);
+  --insparx-muted: oklch(54% 0.012 258);
+  --insparx-rule: oklch(87.5% 0.009 258);
+  --insparx-rule-2: oklch(78% 0.012 258);
+
+  --insparx-accent: oklch(41.5% 0.185 262);
+  --insparx-accent-hover: oklch(36.5% 0.185 262);
+  --insparx-accent-ink: oklch(98.5% 0.004 258);
+  --insparx-accent-soft: oklch(94.5% 0.025 262);
+  --insparx-accent-text: oklch(41.5% 0.185 262);
+  --insparx-focus: oklch(48% 0.2 262);
+
+  --insparx-brand-navy: oklch(21% 0.055 258);
+  --insparx-brand-navy-ink: oklch(96% 0.006 258);
+  --insparx-brand-navy-muted: oklch(78% 0.02 258);
+
+  --insparx-success: oklch(48% 0.14 156);
+  --insparx-success-soft: oklch(94.5% 0.032 156);
+  --insparx-success-ink: oklch(33% 0.105 156);
+  --insparx-success-rule: oklch(83% 0.07 156);
+
+  --insparx-warning: oklch(62% 0.155 72);
+  --insparx-warning-soft: oklch(95.5% 0.038 78);
+  --insparx-warning-ink: oklch(39% 0.105 68);
+  --insparx-warning-rule: oklch(84% 0.075 76);
+
+  --insparx-error: oklch(49% 0.19 25);
+  --insparx-error-soft: oklch(94.5% 0.032 25);
+  --insparx-error-ink: oklch(38% 0.155 25);
+  --insparx-error-rule: oklch(84% 0.07 25);
+
+  --insparx-info: oklch(46% 0.155 255);
+  --insparx-info-soft: oklch(94.5% 0.028 255);
+  --insparx-info-ink: oklch(36% 0.13 255);
+  --insparx-info-rule: oklch(84% 0.065 255);
+
+  --insparx-scrim: oklch(16% 0.02 258 / 0.45);
+  --insparx-chart-grid: oklch(54% 0.012 258 / 0.22);
+  --insparx-chart-axis: oklch(46% 0.014 258);
+  --insparx-chart-series-1: oklch(45% 0.175 262);
+  --insparx-chart-series-2: oklch(48% 0.14 156);
+
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  --dur-micro: 120ms;
+  --dur-press: 140ms;
+  --dur-popover: 160ms;
+  --dur-short: 200ms;
+  --dur-long: 280ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  color-scheme: light;
+}
+
+.dark {
+  --insparx-paper: oklch(14% 0.014 258);
+  --insparx-surface: oklch(17.5% 0.016 258);
+  --insparx-paper-2: oklch(20.5% 0.018 258);
+  --insparx-paper-3: oklch(24.5% 0.02 258);
+  --insparx-ink: oklch(93.5% 0.008 258);
+  --insparx-ink-2: oklch(75% 0.012 258);
+  --insparx-muted: oklch(62% 0.014 258);
+  --insparx-rule: oklch(28% 0.018 258);
+  --insparx-rule-2: oklch(35% 0.02 258);
+
+  --insparx-accent: oklch(51% 0.175 262);
+  --insparx-accent-hover: oklch(46% 0.175 262);
+  --insparx-accent-ink: oklch(98.5% 0.004 258);
+  --insparx-accent-soft: oklch(24% 0.055 262);
+  --insparx-accent-text: oklch(72% 0.14 262);
+  --insparx-focus: oklch(72% 0.16 262);
+
+  --insparx-brand-navy: oklch(19% 0.045 258);
+  --insparx-brand-navy-ink: oklch(95% 0.006 258);
+  --insparx-brand-navy-muted: oklch(76% 0.02 258);
+
+  --insparx-success: oklch(66% 0.14 156);
+  --insparx-success-soft: oklch(23% 0.045 156);
+  --insparx-success-ink: oklch(82% 0.11 156);
+  --insparx-success-rule: oklch(34% 0.07 156);
+
+  --insparx-warning: oklch(72% 0.14 75);
+  --insparx-warning-soft: oklch(25% 0.05 72);
+  --insparx-warning-ink: oklch(85% 0.11 78);
+  --insparx-warning-rule: oklch(36% 0.07 74);
+
+  --insparx-error: oklch(66% 0.175 25);
+  --insparx-error-soft: oklch(24% 0.065 25);
+  --insparx-error-ink: oklch(84% 0.12 25);
+  --insparx-error-rule: oklch(36% 0.09 25);
+
+  --insparx-info: oklch(68% 0.135 255);
+  --insparx-info-soft: oklch(24% 0.05 255);
+  --insparx-info-ink: oklch(84% 0.1 255);
+  --insparx-info-rule: oklch(35% 0.075 255);
+
+  --insparx-scrim: oklch(8% 0.01 258 / 0.65);
+  --insparx-chart-grid: oklch(62% 0.014 258 / 0.22);
+  --insparx-chart-axis: oklch(72% 0.012 258);
+  --insparx-chart-series-1: oklch(68% 0.145 262);
+  --insparx-chart-series-2: oklch(66% 0.14 156);
+
+  color-scheme: dark;
+}

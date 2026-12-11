@@ -1,13 +1,13 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { motion } from 'motion/react';
 import { Icons } from './Icons';
 import { AnimatedRupee } from './AnimatedNumber';
 import { DashboardSkeleton } from './Skeletons';
 import { useI18n } from '../context/I18nContext';
 import { api } from '../services/api';
 import { Modal } from './Modal';
+import { LiveStatusDot } from './MotionPrimitives';
 import { geminiService, AIPricingResult } from '../services/geminiService';
 import { downloadPolicyCertificatePdf } from '../services/pdfCertificate';
 
@@ -102,7 +102,7 @@ export const Dashboard: React.FC = () => {
         toast.success(`Shift ended (${res.shift?.minutes || 0} min covered)`);
       } else {
         await api.startShift(data?.city);
-        toast.success('Shift started! Zero-touch parametric cover is armed.');
+        toast.success('Shift started. Zero-touch parametric cover is armed.');
       }
       await loadDashboard(false);
     } catch (err) {
@@ -146,7 +146,7 @@ export const Dashboard: React.FC = () => {
           keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
         });
         setPushSubscribed(true);
-        toast.success('Web Push alerts enabled for closed-app forecast warnings!');
+        toast.success('Web Push alerts enabled for closed-app forecast warnings.');
       }
     } catch (err) {
       toast.error((err as Error).message || 'Could not enable push alerts');
@@ -178,7 +178,7 @@ export const Dashboard: React.FC = () => {
             .join(', ')}).`
         );
       } else {
-        toast.info('Live weather checked — no new parametric triggers crossed your threshold.');
+        toast.info('Live weather checked: no new parametric triggers crossed your threshold.');
       }
       await loadDashboard(false);
     } catch (err) {
@@ -243,12 +243,13 @@ export const Dashboard: React.FC = () => {
 
   if (error && !data) {
     return (
-      <div className="p-8 text-center space-y-4 bg-surface-container-lowest rounded-3xl border border-error/20">
+      <div className="p-8 text-center space-y-4 insparx-card border-error-rule">
         <Icons.AlertTriangle className="w-8 h-8 text-error mx-auto" />
-        <p className="text-error font-bold">{error}</p>
+        <p className="text-error-ink font-semibold">{error}</p>
         <button
+          type="button"
           onClick={() => loadDashboard(false)}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold min-h-[44px]"
+          className="px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-sm font-semibold min-h-[44px] transition-colors"
         >
           Retry
         </button>
@@ -259,301 +260,267 @@ export const Dashboard: React.FC = () => {
   if (!data) return <DashboardSkeleton />;
 
   const numericRisk = Number(data.numericRiskScore ?? 28);
-  const circumference = 2 * Math.PI * 74;
-  const dashOffset = Math.max(24, Math.round(circumference - (numericRisk / 100) * circumference));
+  const circumference = 2 * Math.PI * 68;
+  const dashOffset = Math.max(20, Math.round(circumference - (numericRisk / 100) * circumference));
   const riskColorClass =
     data.riskScore === 'Low'
-      ? 'text-emerald-500'
+      ? 'text-success'
       : data.riskScore === 'Moderate'
-      ? 'text-blue-500'
+      ? 'text-accent-text'
       : data.riskScore === 'Elevated'
-      ? 'text-amber-500'
-      : 'text-red-500';
+      ? 'text-warning'
+      : 'text-error';
 
   const latestClaim = data.latestClaim;
   const weather = data.liveWeather;
   const paramTriggers = data.parametricTriggers || [];
   const sourceBadge =
     weather?.source === 'open-meteo'
-      ? {
-          label: 'Live Open-Meteo',
-          cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
-        }
+      ? { label: 'Open-Meteo live', cls: 'bg-success-soft text-success-ink' }
       : weather?.source === 'simulated_event'
-      ? {
-          label: 'Demo Event',
-          cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
-        }
-      : {
-          label: 'Simulated',
-          cls: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
-        };
+      ? { label: 'Simulated event', cls: 'bg-warning-soft text-warning-ink' }
+      : { label: 'Simulated', cls: 'bg-info-soft text-info-ink' };
 
-  const anyFiring = paramTriggers.some((t: any) => t.firing);
+  const anyFiring = paramTriggers.some((item: any) => item.firing);
   const isPaused = data.policyStatus === 'PAUSED';
+  const activeShift = data.shiftSummary?.activeShift;
+  const hrs = Math.floor(shiftElapsedSec / 3600);
+  const mins = Math.floor((shiftElapsedSec % 3600) / 60);
+  const secs = shiftElapsedSec % 60;
+  const timerStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  const coverageLimit = Number(data.coverageLimit || 35000);
+  const coverageRemaining = Number(data.coverageRemaining ?? coverageLimit);
+  const coveragePct = Math.min(100, Math.max(0, Math.round((coverageRemaining / coverageLimit) * 100)));
 
   return (
-    <div className="space-y-6">
-      {/* Compact Cover & Weather Advisory Strip */}
-      <motion.section
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={`p-4 md:p-5 rounded-2xl flex items-center gap-4 border ${
-          isPaused
-            ? 'bg-surface-container-low border-outline-variant/60'
-            : anyFiring
-            ? 'bg-red-50/90 dark:bg-red-950/40 border-red-200 dark:border-red-900'
-            : 'bg-surface-container-lowest border-outline-variant/60 shadow-[0_4px_16px_rgba(15,23,42,0.03)] dark:shadow-none'
+    <div className="space-y-6 insparx-stagger">
+      {/* Operational Status & Shift Mode Control */}
+      <section
+        className={`insparx-card p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
+          anyFiring && !isPaused ? 'border-error-rule' : ''
         }`}
       >
-        <div
-          className={`p-3 rounded-full shrink-0 ${
-            isPaused
-              ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-              : anyFiring
-              ? 'bg-red-100 text-red-700 dark:bg-red-900/60 dark:text-red-200'
-              : 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-200'
-          }`}
-        >
-          {isPaused ? (
-            <Icons.PauseCircle className="w-6 h-6" />
-          ) : anyFiring ? (
-            <Icons.AlertTriangle className="w-6 h-6" />
-          ) : (
-            <Icons.CloudRain className="w-6 h-6" />
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="font-headline font-bold text-on-surface text-base md:text-lg">
-              {isPaused
-                ? `Cover Paused • ${data.policyNumber}`
-                : `${t('status.' + data.policyStatus, data.policyStatus)} Cover • ${data.location}`}
-            </h4>
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span
-              className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-md ${
                 data.policyStatus === 'ACTIVE'
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  ? 'bg-success-soft text-success-ink'
                   : data.policyStatus === 'PAUSED'
-                  ? 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
-                  : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                  ? 'bg-paper-3 text-ink-2'
+                  : 'bg-warning-soft text-warning-ink'
               }`}
             >
+              {activeShift && <LiveStatusDot active tone="success" />}
               {t('status.' + data.policyStatus, data.policyStatus)}
             </span>
+            <span className="text-xs font-medium text-ink-2">
+              {data.location} ({data.policyNumber})
+            </span>
+            <span className="text-xs font-medium text-accent-text bg-accent-soft px-2.5 py-0.5 rounded-md">
+              {data.billingMode === 'hourly'
+                ? `Pay-Per-Hour (₹${data.hourlyRate}/hr)`
+                : `Weekly Plan (₹${data.premium}/wk)`}
+            </span>
           </div>
-          <p className="text-xs font-semibold text-secondary mt-0.5">{t('home.question')}</p>
-          <p className="text-sm text-on-surface-variant leading-snug mt-1">
-            {isPaused
-              ? 'Weekly premiums and zero-touch claims are paused. Resume your cover in Profile before starting your shift.'
-              : data.weatherAlert}
-          </p>
-        </div>
-      </motion.section>
 
-      {/* Shift Mode Control ("Cover only while I ride") */}
-      {(() => {
-        const activeShift = data.shiftSummary?.activeShift;
-        const hrs = Math.floor(shiftElapsedSec / 3600);
-        const mins = Math.floor((shiftElapsedSec % 3600) / 60);
-        const secs = shiftElapsedSec % 60;
-        const timerStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        return (
-          <section className="insparx-card p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    activeShift ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
-                  }`}
-                />
-                <h3 className="font-headline font-extrabold text-lg text-on-surface">
-                  {activeShift ? 'On Shift — Parametric Cover Armed' : 'Shift Mode — Cover Only While You Ride'}
-                </h3>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                  {data.billingMode === 'hourly'
-                    ? `Pay-Per-Hour (₹${data.hourlyRate}/hr)`
-                    : `Weekly Plan (₹${data.premium}/wk)`}
+          <h1 className="font-headline font-bold text-xl md:text-2xl text-ink tracking-tight">
+            {isPaused
+              ? 'Cover paused for this cycle'
+              : activeShift
+              ? 'On Shift: Parametric cover armed'
+              : 'Shift Mode: Cover only while you ride'}
+          </h1>
+
+          <p className="text-sm text-ink-2">
+            {isPaused
+              ? 'Weekly premiums and zero-touch claims are suspended. Resume cover in Profile before going on shift.'
+              : activeShift
+              ? `Live shift timer: ${timerStr} (auto-ends at 14h). Covered ${data.shiftSummary?.coveredHoursThisWeek ?? 0} hrs this week.`
+              : `${data.weatherAlert} Covered ${data.shiftSummary?.coveredHoursThisWeek ?? 0} hrs this week.`}
+          </p>
+          <p className="text-xs text-muted">{t('home.question')}</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleShift}
+            disabled={togglingShift}
+            className={`min-h-[44px] px-5 py-2.5 rounded-lg font-headline font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-55 whitespace-nowrap ${
+              activeShift
+                ? 'bg-error hover:bg-error-ink text-accent-ink'
+                : 'bg-accent hover:bg-accent-hover text-accent-ink'
+            }`}
+          >
+            {togglingShift ? (
+              <Icons.Loader2 className="w-4 h-4 animate-spin" />
+            ) : activeShift ? (
+              <Icons.PauseCircle className="w-4 h-4" />
+            ) : (
+              <Icons.PlayCircle className="w-4 h-4" />
+            )}
+            <span>{activeShift ? 'End Shift' : 'Go On Shift'}</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Financial Summary + Risk Score */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 grid-flow-dense gap-5">
+        {/* Weekly Premium & Plan */}
+        <section className="lg:col-span-8 insparx-card p-6 flex flex-col justify-between gap-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-ink-2">
+                {data.policyTier} ({data.policyNumber})
+              </p>
+              <h2 className="font-headline font-bold text-lg text-ink mt-0.5">
+                {t('home.weeklyPremium')}
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              {loadingAI && <Icons.Loader2 className="w-4 h-4 animate-spin text-accent-text" />}
+              <button
+                type="button"
+                onClick={() => setActiveModal('policy_config')}
+                className="min-h-[40px] px-3.5 py-2 rounded-lg border border-rule bg-paper-2 hover:bg-paper-3 text-ink text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                Configure Plan
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
+            <div>
+              <div className="flex items-baseline gap-2 tabular-nums">
+                <span className="text-4xl md:text-5xl font-headline font-bold tracking-tight text-ink">
+                  <AnimatedRupee value={aiPricing ? aiPricing.recommendedPremium : data.premium} />
                 </span>
+                <span className="text-sm font-medium text-ink-2">/ week</span>
               </div>
-              <p className="text-xs text-secondary">
-                {activeShift ? (
-                  <>
-                    Live Shift Timer: <strong className="font-mono text-emerald-600">{timerStr}</strong> • Auto-ends at 14h •{' '}
-                  </>
-                ) : (
-                  'Parametric triggers pay only while you are on an active shift. '
-                )}
-                Covered for{' '}
-                <strong className="text-on-surface">{data.shiftSummary?.coveredHoursThisWeek ?? 0} hrs</strong> this week.
+              <p className="text-sm text-ink-2 mt-2">
+                {aiPricing ? aiPricing.adjustmentReason : data.premiumReasoning}
               </p>
             </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between text-xs font-medium text-ink-2 tabular-nums">
+                <span>Coverage remaining</span>
+                <span className="font-semibold text-ink">
+                  ₹{coverageRemaining.toLocaleString('en-IN')} / ₹{coverageLimit.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="h-2 w-full bg-paper-3 rounded-full overflow-hidden">
+                <div className="h-full bg-success rounded-full" style={{ width: `${coveragePct}%` }} />
+              </div>
+              <p className="text-xs text-muted tabular-nums">{coveragePct}% of weekly cap available</p>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-rule flex flex-wrap items-center gap-5">
             <button
               type="button"
-              onClick={handleToggleShift}
-              disabled={togglingShift}
-              className={`min-h-[50px] px-7 py-3 rounded-2xl font-headline font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 ${
-                activeShift
-                  ? 'bg-red-600 hover:bg-red-700 text-white'
-                  : 'luminous-gradient text-white'
-              }`}
+              onClick={() => setActiveModal('ai_pricing')}
+              className="text-xs font-semibold text-accent-text hover:underline inline-flex items-center gap-1.5 min-h-[36px]"
             >
-              {togglingShift ? (
-                <Icons.Loader2 className="w-4 h-4 animate-spin" />
-              ) : activeShift ? (
-                <Icons.PauseCircle className="w-5 h-5" />
-              ) : (
-                <Icons.PlayCircle className="w-5 h-5" />
-              )}
-              {activeShift ? 'End Shift' : 'Go On Shift'}
+              <Icons.Zap className="w-3.5 h-3.5" />
+              <span>View AI Analysis</span>
             </button>
-          </section>
-        );
-      })()}
+            <button
+              type="button"
+              onClick={() => loadDashboard(true)}
+              disabled={loadingAI}
+              className="text-xs font-semibold text-ink-2 hover:text-ink inline-flex items-center gap-1.5 disabled:opacity-55 min-h-[36px]"
+            >
+              <Icons.RefreshCw className="w-3.5 h-3.5" />
+              <span>{loadingAI ? 'Recalculating…' : 'Re-run Assessment'}</span>
+            </button>
+          </div>
+        </section>
 
-      {/* Bento Grid Hero */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {/* Risk Score Dial Card */}
-        <div className="insparx-card p-6 md:p-7 flex flex-col items-center justify-center text-center relative overflow-hidden lg:col-span-1">
-          <div className="w-full flex items-center justify-between mb-6">
-            <h3 className="font-headline font-bold text-secondary">Cover & Risk Score</h3>
-            <span className="text-[10px] font-bold bg-surface-container-low px-2.5 py-1 rounded-full text-secondary uppercase">
+        {/* Risk Score Gauge */}
+        <section className="lg:col-span-4 insparx-card p-6 flex flex-col items-center justify-between text-center">
+          <div className="w-full flex items-center justify-between mb-3">
+            <h2 className="font-headline font-bold text-base text-ink">Cover &amp; Risk Score</h2>
+            <span className="text-xs font-semibold bg-paper-2 border border-rule px-2.5 py-0.5 rounded-md text-ink-2 tabular-nums">
               {numericRisk}/100
             </span>
           </div>
-          <div className="relative w-44 h-44 flex items-center justify-center">
-            <svg viewBox="0 0 180 180" className="w-full h-full transform -rotate-90">
+
+          <div className="relative w-40 h-40 flex items-center justify-center my-2">
+            <svg viewBox="0 0 160 160" aria-hidden="true" className="w-full h-full transform -rotate-90">
               <circle
-                className="text-surface-container"
-                cx="90"
-                cy="90"
+                className="text-paper-3"
+                cx="80"
+                cy="80"
                 fill="transparent"
-                r="74"
+                r="68"
                 stroke="currentColor"
-                strokeWidth="12"
+                strokeWidth="9"
               />
               <circle
                 className={riskColorClass}
-                cx="90"
-                cy="90"
+                cx="80"
+                cy="80"
                 fill="transparent"
-                r="74"
+                r="68"
                 stroke="currentColor"
                 strokeDasharray={circumference}
                 strokeDashoffset={dashOffset}
                 strokeLinecap="round"
-                strokeWidth="12"
+                strokeWidth="9"
               />
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-5">
               <span
                 className={`${
-                  String(data.riskScore).length > 5 ? 'text-2xl' : 'text-3xl md:text-4xl'
-                } font-headline font-extrabold ${riskColorClass}`}
+                  String(data.riskScore).length > 5 ? 'text-lg' : 'text-xl'
+                } font-headline font-bold ${riskColorClass}`}
               >
                 {data.riskScore}
               </span>
-              <span className="text-[10px] md:text-xs font-bold text-secondary uppercase tracking-widest mt-1">
+              <span className="text-xs font-medium text-ink-2 mt-0.5 tabular-nums">
                 Safety {data.safetyIndex}/100
               </span>
             </div>
           </div>
-          <p className="mt-4 text-xs text-on-surface-variant font-medium">
-            Coverage remaining:{' '}
-            <strong className="text-on-surface">
-              ₹{Number(data.coverageRemaining ?? data.coverageLimit).toLocaleString('en-IN')}
-            </strong>{' '}
-            of ₹{Number(data.coverageLimit).toLocaleString('en-IN')}
-          </p>
-          <div className="mt-4 flex items-center gap-4">
+
+          <div className="w-full pt-3 border-t border-rule flex items-center justify-center gap-5">
             <button
+              type="button"
               onClick={() => setActiveModal('risk_details')}
-              className="text-xs font-bold text-primary hover:underline min-h-[36px]"
+              className="text-xs font-semibold text-accent-text hover:underline min-h-[36px]"
             >
               View Breakdown
             </button>
             <button
+              type="button"
               onClick={() => setActiveModal('behavioral_sim')}
-              className="text-xs font-bold text-secondary hover:text-primary flex items-center gap-1 min-h-[36px]"
+              className="text-xs font-semibold text-ink-2 hover:text-ink inline-flex items-center gap-1 min-h-[36px]"
             >
-              <Icons.SlidersHorizontal className="w-3.5 h-3.5" /> Adjust Inputs
+              <Icons.SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Adjust Inputs</span>
             </button>
           </div>
-        </div>
-
-        {/* Premium Card */}
-        <div className="luminous-gradient text-on-primary rounded-3xl p-6 md:p-8 shadow-[0_8px_24px_rgba(0,63,177,0.15)] flex flex-col justify-between overflow-hidden relative md:col-span-1 lg:col-span-2">
-          <div className="absolute top-0 right-0 p-6 opacity-15 pointer-events-none">
-            <Icons.ShieldCheck className="w-24 h-24 md:w-32 md:h-32" />
-          </div>
-          <div className="relative z-10">
-            <div className="flex flex-wrap justify-between items-center gap-2">
-              <p className="text-white/80 text-xs md:text-sm font-bold tracking-widest uppercase">
-                {data.policyTier} • {data.policyNumber}
-              </p>
-              <div className="flex items-center gap-2">
-                {loadingAI && <Icons.Loader2 className="w-4 h-4 animate-spin text-white" />}
-                <button
-                  onClick={() => setActiveModal('policy_config')}
-                  className="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-full transition-colors min-h-[40px]"
-                >
-                  Configure Plan
-                </button>
-              </div>
-            </div>
-            <h2 className="font-headline font-extrabold text-2xl md:text-4xl mt-3 tracking-tight">
-              {t('home.weeklyPremium')}
-            </h2>
-          </div>
-          <div className="mt-5 flex flex-wrap items-baseline gap-3 relative z-10">
-            <span className="text-5xl md:text-6xl font-headline font-bold tracking-tighter">
-              <AnimatedRupee value={aiPricing ? aiPricing.recommendedPremium : data.premium} />
-            </span>
-            <span className="text-white/80 font-bold text-lg">/ week</span>
-            <span className="ml-auto text-xs font-bold bg-white/15 px-3 py-1 rounded-full">
-              Cover up to ₹{(data.coverageLimit || 35000).toLocaleString('en-IN')}
-            </span>
-          </div>
-          <div className="mt-5 pt-5 border-t border-white/15 flex flex-col sm:flex-row justify-between sm:items-center gap-4 relative z-10">
-            <div className="flex flex-col">
-              <span className="text-sm font-medium opacity-90">
-                {aiPricing ? aiPricing.adjustmentReason : data.premiumReasoning}
-              </span>
-              <div className="flex flex-wrap items-center gap-4 mt-2.5">
-                <button
-                  onClick={() => setActiveModal('ai_pricing')}
-                  className="text-xs font-bold text-white/90 hover:text-white flex items-center gap-1 uppercase tracking-wider min-h-[36px]"
-                >
-                  <Icons.Zap className="w-3.5 h-3.5" /> View AI Analysis
-                </button>
-                <button
-                  onClick={() => loadDashboard(true)}
-                  disabled={loadingAI}
-                  className="text-xs font-bold text-white/90 hover:text-white flex items-center gap-1 uppercase tracking-wider disabled:opacity-50 min-h-[36px]"
-                >
-                  <Icons.Brain className="w-3.5 h-3.5" /> {loadingAI ? 'Recalculating...' : 'Re-run Assessment'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
 
-      {/* Live Weather & Parametric Triggers Card */}
+      {/* Live Weather & Parametric Triggers */}
       {weather && (
-        <section className="insparx-card p-6 md:p-7 space-y-5">
+        <section className="insparx-card p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-headline font-bold text-xl text-on-surface">
+                <h2 className="font-headline font-bold text-lg text-ink">
                   {t('home.liveWeather')}
-                </h3>
-                <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${sourceBadge.cls}`}>
+                </h2>
+                <span className={`text-xs font-medium px-2.5 py-0.5 rounded-md ${sourceBadge.cls}`}>
                   {sourceBadge.label}
                 </span>
               </div>
-              <p className="text-xs text-secondary mt-0.5">
-                {weather.city} • {weather.condition} • Observed{' '}
+              <p className="text-xs text-ink-2 mt-1 tabular-nums">
+                {weather.city}, {weather.condition}, observed at{' '}
                 {new Date(weather.observedAt).toLocaleTimeString('en-IN', {
                   hour: '2-digit',
                   minute: '2-digit',
@@ -564,18 +531,18 @@ export const Dashboard: React.FC = () => {
               type="button"
               onClick={handleCheckLiveTriggers}
               disabled={checkingTriggers}
-              className="luminous-gradient text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md flex items-center gap-2 min-h-[44px] disabled:opacity-50 self-start sm:self-auto"
+              className="min-h-[42px] px-4 py-2 rounded-lg border border-rule-2 bg-surface hover:bg-paper-2 text-ink font-semibold text-xs flex items-center gap-2 disabled:opacity-55 self-start sm:self-auto transition-colors whitespace-nowrap"
             >
               {checkingTriggers ? (
-                <Icons.Loader2 className="w-4 h-4 animate-spin" />
+                <Icons.Loader2 className="w-4 h-4 animate-spin text-accent-text" />
               ) : (
-                <Icons.Zap className="w-4 h-4" />
+                <Icons.Zap className="w-4 h-4 text-accent-text" />
               )}
-              {checkingTriggers ? t('home.checkingTriggers') : t('home.checkTriggers')}
+              <span>{checkingTriggers ? t('home.checkingTriggers') : t('home.checkTriggers')}</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 border border-rule rounded-lg overflow-hidden bg-paper-2 divide-y sm:divide-y-0 sm:divide-x divide-rule">
             <WeatherStat icon={<Icons.Thermometer />} label="Temp" value={`${weather.temperatureC}°C`} />
             <WeatherStat icon={<Icons.CloudRain />} label="Rain" value={`${weather.precipitationMmH} mm/h`} />
             <WeatherStat icon={<Icons.Wind />} label="Wind" value={`${weather.windSpeedKmh} km/h`} />
@@ -584,37 +551,37 @@ export const Dashboard: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {paramTriggers.map((t: any) => (
-              <div key={t.id} className="p-4 rounded-2xl bg-surface-container-low space-y-2">
+            {paramTriggers.map((trig: any) => (
+              <div key={trig.id} className="p-4 rounded-lg bg-paper-2 border border-rule space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-headline font-bold text-sm text-on-surface">{t.name}</span>
-                    {t.firing && (
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
+                    <span className="font-headline font-semibold text-sm text-ink">{trig.name}</span>
+                    {trig.firing && (
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-error-soft text-error-ink">
                         Firing
                       </span>
                     )}
-                    {!t.eligible && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                    {!trig.eligible && (
+                      <span className="text-xs font-medium px-2 py-0.5 rounded bg-paper-3 text-ink-2">
                         Locked
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-bold text-primary">
-                    {t.observed} / {t.threshold} {t.unit}
+                  <span className="text-xs font-semibold text-accent-text tabular-nums">
+                    {trig.observed} / {trig.threshold} {trig.unit}
                   </span>
                 </div>
-                <div className="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-paper-3 rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${
-                      t.firing ? 'bg-red-500' : t.proximityPct >= 75 ? 'bg-amber-500' : 'bg-primary'
+                    className={`h-full rounded-full ${
+                      trig.firing ? 'bg-error' : trig.proximityPct >= 75 ? 'bg-warning' : 'bg-accent'
                     }`}
-                    style={{ width: `${t.proximityPct > 0 ? Math.min(100, Math.max(4, t.proximityPct)) : 0}%` }}
+                    style={{ width: `${trig.proximityPct > 0 ? Math.min(100, Math.max(4, trig.proximityPct)) : 0}%` }}
                   />
                 </div>
-                <div className="flex justify-between items-center text-[11px] text-secondary">
-                  <span>{t.proximityPct}% to threshold</span>
-                  <span>{t.eligible ? `${t.lostHours}h auto-payout` : t.ineligibleReason}</span>
+                <div className="flex justify-between items-center text-xs text-ink-2 tabular-nums">
+                  <span>{trig.proximityPct}% to threshold</span>
+                  <span>{trig.eligible ? `${trig.lostHours}h auto-payout` : trig.ineligibleReason}</span>
                 </div>
               </div>
             ))}
@@ -622,46 +589,46 @@ export const Dashboard: React.FC = () => {
         </section>
       )}
 
-      {/* 24h Forecast Alert Card + Safe Rider Rewards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* 24h Forecast Alert + Safe Rider Rewards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {data.forecast && (
           <section className="insparx-card p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                    24h Forecast Alert
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-warning-soft text-warning-ink">
+                    24h Forecast
                   </span>
-                  <span className="text-[10px] font-bold text-secondary uppercase">
-                    {data.forecast.source === 'open-meteo' ? 'Open-Meteo Hourly' : 'Forecast Model'}
+                  <span className="text-xs text-ink-2">
+                    {data.forecast.source === 'open-meteo' ? 'Open-Meteo hourly' : 'Forecast model'}
                   </span>
                 </div>
-                <h3 className="font-headline font-extrabold text-lg text-on-surface mt-2">
+                <h2 className="font-headline font-bold text-lg text-ink mt-2">
                   {data.forecast.headline}
-                </h3>
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={handleEnablePushAlerts}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-primary/10 text-primary text-xs font-bold shrink-0 flex items-center gap-1.5"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-rule bg-paper-2 hover:bg-paper-3 text-ink text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-colors"
               >
-                <Icons.Bell className="w-3.5 h-3.5" />
-                {pushSubscribed ? 'Push Active' : vapidConfigured ? 'Enable Push' : 'In-App Alerts'}
+                <Icons.Bell className="w-3.5 h-3.5 text-accent-text" />
+                <span>{pushSubscribed ? 'Push Active' : vapidConfigured ? 'Enable Push' : 'In-App Alerts'}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {(data.forecast.items || []).map((item: any) => (
-                <div key={item.id} className="p-3 rounded-2xl bg-surface-container-low">
-                  <p className="text-[11px] font-bold text-secondary">{item.shortName}</p>
+                <div key={item.id} className="p-3 rounded-lg bg-paper-2 border border-rule">
+                  <p className="text-xs font-medium text-ink-2">{item.shortName}</p>
                   <p
-                    className={`font-headline font-extrabold text-xl ${
-                      item.probability >= 60 ? 'text-amber-600' : 'text-on-surface'
+                    className={`font-headline font-bold text-lg tabular-nums mt-0.5 ${
+                      item.probability >= 60 ? 'text-warning-ink' : 'text-ink'
                     }`}
                   >
                     {item.probability}%
                   </p>
-                  <p className="text-[10px] text-secondary">
+                  <p className="text-xs text-muted tabular-nums">
                     Peak {item.peakValue} {item.unit}
                   </p>
                 </div>
@@ -669,8 +636,8 @@ export const Dashboard: React.FC = () => {
             </div>
 
             {data.forecast.suggestMonsoonRider && data.forecast.monsoonSuggestionText && (
-              <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <p className="text-xs text-blue-900 dark:text-blue-200 font-medium">
+              <div className="p-3.5 rounded-lg bg-info-soft border border-info-rule flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <p className="text-xs text-info-ink font-medium">
                   {data.forecast.monsoonSuggestionText}
                 </p>
                 <button
@@ -681,7 +648,7 @@ export const Dashboard: React.FC = () => {
                     }
                     setActiveModal('policy_config');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold shrink-0"
+                  className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-semibold shrink-0 transition-colors"
                 >
                   Add Monsoon Rider
                 </button>
@@ -695,30 +662,30 @@ export const Dashboard: React.FC = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-success-soft text-success-ink">
                     Safe Rider Rewards
                   </span>
                   {rewardsData.discountInr > 0 && (
-                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                      -₹{rewardsData.discountInr}/wk Discount Active
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-accent-soft text-accent-text tabular-nums">
+                      -₹{rewardsData.discountInr}/wk discount
                     </span>
                   )}
                 </div>
-                <h3 className="font-headline font-extrabold text-lg text-on-surface mt-2">
+                <h2 className="font-headline font-bold text-lg text-ink mt-2 tabular-nums">
                   {rewardsData.streakWeeks}-Week Safety Streak
-                </h3>
-                <p className="text-xs text-secondary">
-                  Qualifies when Safety Score ≥ 85 & Harsh Braking ≤ 2/wk.
+                </h2>
+                <p className="text-xs text-ink-2">
+                  Qualifies when Safety Score ≥ 85 and Harsh Braking ≤ 2/wk.
                 </p>
               </div>
-              <label className="flex items-center gap-1.5 text-xs font-bold text-secondary cursor-pointer">
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-ink-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(rewardsData.leaderboardOptIn)}
                   onChange={handleToggleLeaderboard}
-                  className="w-4 h-4 accent-primary"
+                  className="w-4 h-4 accent-accent"
                 />
-                Leaderboard
+                <span>Leaderboard</span>
               </label>
             </div>
 
@@ -728,10 +695,10 @@ export const Dashboard: React.FC = () => {
                 return (
                   <span
                     key={b}
-                    className={`text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1 ${
+                    className={`text-xs font-medium px-3 py-1 rounded-md flex items-center gap-1.5 ${
                       earned
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'bg-surface-container-low text-secondary opacity-70'
+                        ? 'bg-success-soft text-success-ink'
+                        : 'bg-paper-2 text-ink-2 opacity-75'
                     }`}
                   >
                     <Icons.Award className="w-3.5 h-3.5" /> {b}
@@ -740,21 +707,21 @@ export const Dashboard: React.FC = () => {
               })}
             </div>
 
-            <div className="pt-2 border-t border-outline-variant/30 space-y-1.5">
-              <p className="text-[11px] font-bold text-secondary uppercase">
+            <div className="pt-3 border-t border-rule space-y-2">
+              <p className="text-xs font-semibold text-ink-2">
                 {rewardsData.city} City Leaderboard (Initials Only)
               </p>
               {(rewardsData.leaderboard || []).length === 0 ? (
-                <p className="text-xs text-secondary">
+                <p className="text-xs text-ink-2">
                   Opt in above to appear on your city leaderboard with initials only.
                 </p>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {rewardsData.leaderboard.slice(0, 6).map((entry: any) => (
-                    <div key={`${entry.rank}-${entry.initials}`} className="p-2 rounded-xl bg-surface-container-low text-xs">
-                      <span className="font-extrabold text-primary">#{entry.rank} {entry.initials}</span>
-                      <span className="block text-[10px] text-secondary">
-                        {entry.streakWeeks}w • {entry.safetyScore}/100
+                    <div key={`${entry.rank}-${entry.initials}`} className="p-2.5 rounded-lg bg-paper-2 border border-rule text-xs tabular-nums">
+                      <span className="font-bold text-accent-text">#{entry.rank} {entry.initials}</span>
+                      <span className="block text-xs text-ink-2">
+                        {entry.streakWeeks}w, {entry.safetyScore}/100
                       </span>
                     </div>
                   ))}
@@ -765,89 +732,88 @@ export const Dashboard: React.FC = () => {
         )}
       </div>
 
-      {/* Latest Claim Banner (clean status-accented card) */}
+      {/* Latest Claim Banner */}
       {latestClaim && (() => {
         const bannerStyles =
           latestClaim.status === 'PAID' || latestClaim.status === 'APPROVED'
             ? {
-                accent: 'border-l-4 border-l-emerald-500',
-                badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
-                iconWrap: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
-                icon: <Icons.CheckCircle className="w-6 h-6" />,
+                accent: 'border-l-4 border-l-success',
+                badge: 'bg-success-soft text-success-ink',
+                iconWrap: 'bg-success-soft text-success-ink',
+                icon: <Icons.CheckCircle className="w-5 h-5" />,
               }
             : latestClaim.status === 'REJECTED'
             ? {
-                accent: 'border-l-4 border-l-red-500',
-                badge: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
-                iconWrap: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
-                icon: <Icons.AlertTriangle className="w-6 h-6" />,
+                accent: 'border-l-4 border-l-error',
+                badge: 'bg-error-soft text-error-ink',
+                iconWrap: 'bg-error-soft text-error-ink',
+                icon: <Icons.AlertTriangle className="w-5 h-5" />,
               }
             : latestClaim.status === 'PROCESSING'
             ? {
-                accent: 'border-l-4 border-l-blue-500',
-                badge: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
-                iconWrap: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
-                icon: <Icons.Radar className="w-6 h-6" />,
+                accent: 'border-l-4 border-l-info',
+                badge: 'bg-info-soft text-info-ink',
+                iconWrap: 'bg-info-soft text-info-ink',
+                icon: <Icons.Radar className="w-5 h-5" />,
               }
             : {
-                accent: 'border-l-4 border-l-amber-500',
-                badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
-                iconWrap: 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
-                icon: <Icons.Clock className="w-6 h-6" />,
+                accent: 'border-l-4 border-l-warning',
+                badge: 'bg-warning-soft text-warning-ink',
+                iconWrap: 'bg-warning-soft text-warning-ink',
+                icon: <Icons.Clock className="w-5 h-5" />,
               };
 
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`insparx-card ${bannerStyles.accent} p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4`}
+          <div
+            className={`insparx-card ${bannerStyles.accent} p-5 flex flex-col md:flex-row md:items-center justify-between gap-4`}
           >
-            <div className="flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${bannerStyles.iconWrap}`}>
+            <div className="flex items-center gap-3.5">
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${bannerStyles.iconWrap}`}>
                 {bannerStyles.icon}
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-headline font-bold text-base md:text-lg text-on-surface">
+                  <h3 className="font-headline font-bold text-base text-ink">
                     Latest Claim: {latestClaim.title}
-                  </h4>
-                  <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${bannerStyles.badge}`}>
+                  </h3>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${bannerStyles.badge}`}>
                     {latestClaim.status}
                   </span>
                 </div>
-                <p className="text-secondary text-xs md:text-sm mt-1">
-                  {latestClaim.detail} • Payout <strong className="text-on-surface">{latestClaim.amount}</strong> ({latestClaim.claimNumber})
+                <p className="text-ink-2 text-xs md:text-sm mt-0.5 tabular-nums">
+                  {latestClaim.detail}. Payout <strong className="text-ink">{latestClaim.amount}</strong> ({latestClaim.claimNumber})
                 </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setActiveModal('claim_details')}
-              className="px-5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface font-bold text-xs border border-outline-variant/60 transition-colors w-full md:w-auto min-h-[44px] shrink-0"
+              className="px-4 py-2 rounded-lg bg-paper-2 hover:bg-paper-3 text-ink font-semibold text-xs border border-rule transition-colors w-full md:w-auto min-h-[42px] shrink-0"
             >
               View Details
             </button>
-          </motion.div>
+          </div>
         );
       })()}
 
-      {/* Behavioral Risk Triggers & Policy Management */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section className="lg:col-span-1 space-y-4">
-          <h3 className="font-headline font-bold text-lg px-1">Policy Management</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
-            <ActionCard
+      {/* Policy Tools & Behavioral Risk Factors */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section className="lg:col-span-4 space-y-3">
+          <h2 className="font-headline font-bold text-base text-ink">Policy Tools</h2>
+          <div className="insparx-card divide-y divide-rule overflow-hidden">
+            <ActionRow
               icon={<Icons.History />}
               title="Premium History"
-              desc="Trend chart & calculation logs"
+              desc="Trend chart and calculation logs"
               onClick={() => setActiveModal('premium_history')}
             />
-            <ActionCard
+            <ActionRow
               icon={<Icons.SlidersHorizontal />}
               title="Behavioral Simulator"
-              desc="Test activity & safety impact"
+              desc="Test activity and safety impact"
               onClick={() => setActiveModal('behavioral_sim')}
             />
-            <ActionCard
+            <ActionRow
               icon={<Icons.Download />}
               title="Policy Certificate (PDF)"
               desc="Download A4 coverage certificate"
@@ -856,57 +822,59 @@ export const Dashboard: React.FC = () => {
           </div>
         </section>
 
-        <section className="lg:col-span-2 space-y-4">
-          <div className="flex justify-between items-center px-1">
-            <h3 className="font-headline font-bold text-lg">Behavioral Risk Factors</h3>
-            <Link to="/monitoring" className="text-xs font-bold text-primary hover:underline">
-              Open Live Corridor Map →
+        <section className="lg:col-span-8 space-y-3">
+          <div className="flex justify-between items-center">
+            <h2 className="font-headline font-bold text-base text-ink">Behavioral Risk Factors</h2>
+            <Link to="/monitoring" className="text-xs font-semibold text-accent-text hover:underline inline-flex items-center gap-1">
+              <span>Open Live Corridor Map</span>
+              <Icons.ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {data.triggers?.map((trigger: any) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 grid-flow-dense gap-3.5">
+            {data.triggers?.map((trigger: any, idx: number) => {
               const Icon = (Icons as any)[trigger.icon];
+              const isOddLast = data.triggers.length % 2 === 1 && idx === data.triggers.length - 1;
               return (
                 <div
                   key={trigger.id}
-                  className="bg-surface-container-lowest p-5 rounded-2xl shadow-sm border border-outline-variant/40 flex items-center gap-4"
+                  className={`insparx-card p-4 flex items-start gap-3.5 ${isOddLast ? 'sm:col-span-2' : ''}`}
                 >
                   <div
-                    className={`p-3 rounded-xl ${
+                    className={`p-2.5 rounded-lg shrink-0 ${
                       trigger.color === 'emerald'
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        ? 'bg-success-soft text-success-ink'
                         : trigger.color === 'blue'
-                        ? 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                        ? 'bg-info-soft text-info-ink'
                         : trigger.color === 'amber'
-                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                        : 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                        ? 'bg-warning-soft text-warning-ink'
+                        : 'bg-error-soft text-error-ink'
                     }`}
                   >
-                    {Icon && <Icon className="w-5 h-5" />}
+                    {Icon && <Icon className="w-4 h-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-center mb-0.5">
-                      <span className="text-[10px] font-bold text-secondary uppercase tracking-widest">
+                    <div className="flex justify-between items-center gap-2 mb-0.5">
+                      <span className="text-xs font-medium text-ink-2">
                         {trigger.type}
                       </span>
                       <span
-                        className={`text-[10px] font-bold ${
+                        className={`text-xs font-semibold tabular-nums ${
                           trigger.impact < 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
+                            ? 'text-success-ink'
                             : trigger.impact > 0
-                            ? 'text-red-600 dark:text-red-400'
-                            : 'text-primary'
+                            ? 'text-error-ink'
+                            : 'text-accent-text'
                         }`}
                       >
                         {trigger.impact === 0
-                          ? 'NEUTRAL'
+                          ? 'Neutral'
                           : trigger.impact < 0
                           ? `-₹${Math.abs(trigger.impact)}`
                           : `+₹${trigger.impact}`}
                       </span>
                     </div>
-                    <h4 className="font-bold text-on-surface text-sm">{trigger.title}</h4>
-                    <p className="text-[11px] text-on-surface-variant line-clamp-2">{trigger.desc}</p>
+                    <h3 className="font-semibold text-ink text-sm">{trigger.title}</h3>
+                    <p className="text-xs text-ink-2 line-clamp-2 mt-0.5">{trigger.desc}</p>
                   </div>
                 </div>
               );
@@ -918,29 +886,29 @@ export const Dashboard: React.FC = () => {
       {/* Risk Details Modal */}
       <Modal isOpen={activeModal === 'risk_details'} onClose={() => setActiveModal(null)} title="Risk Score Breakdown">
         <div className="space-y-4">
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-ink-2">
             Real-time scoring combines driving telemetry, shift timing, and zone hazards.
           </p>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center p-3 bg-surface-container-low rounded-xl">
-              <span className="text-sm font-medium">Safety Driving Score</span>
-              <span className="text-emerald-600 font-bold">{data.behavioral?.safetyDrivingScore}/100</span>
+          <dl className="divide-y divide-rule border border-rule rounded-lg bg-paper-2">
+            <div className="flex justify-between items-center p-3.5 text-sm">
+              <dt className="text-ink-2 font-medium">Safety Driving Score</dt>
+              <dd className="text-success-ink font-semibold tabular-nums">{data.behavioral?.safetyDrivingScore}/100</dd>
             </div>
-            <div className="flex justify-between items-center p-3 bg-surface-container-low rounded-xl">
-              <span className="text-sm font-medium">Zone Risk Level</span>
-              <span className="text-primary font-bold">{data.behavioral?.zoneRiskLevel}</span>
+            <div className="flex justify-between items-center p-3.5 text-sm">
+              <dt className="text-ink-2 font-medium">Zone Risk Level</dt>
+              <dd className="text-accent-text font-semibold">{data.behavioral?.zoneRiskLevel}</dd>
             </div>
-            <div className="flex justify-between items-center p-3 bg-surface-container-low rounded-xl">
-              <span className="text-sm font-medium">Night Shift Exposure</span>
-              <span className="text-on-surface font-bold">{data.behavioral?.nightShiftRatio}%</span>
+            <div className="flex justify-between items-center p-3.5 text-sm">
+              <dt className="text-ink-2 font-medium">Night Shift Exposure</dt>
+              <dd className="text-ink font-semibold tabular-nums">{data.behavioral?.nightShiftRatio}%</dd>
             </div>
-            <div className="flex justify-between items-center p-3 bg-surface-container-low rounded-xl">
-              <span className="text-sm font-medium">Daily Trips / Harsh Braking</span>
-              <span className="text-on-surface font-bold">
-                {data.behavioral?.avgDailyTrips} trips • {data.behavioral?.harshBrakingEvents} events
-              </span>
+            <div className="flex justify-between items-center p-3.5 text-sm">
+              <dt className="text-ink-2 font-medium">Daily Trips / Harsh Braking</dt>
+              <dd className="text-ink font-semibold tabular-nums">
+                {data.behavioral?.avgDailyTrips} trips, {data.behavioral?.harshBrakingEvents} events
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
       </Modal>
 
@@ -952,14 +920,14 @@ export const Dashboard: React.FC = () => {
       >
         {behavioralDraft && (
           <div className="space-y-4">
-            <p className="text-xs text-secondary">
-              Modify activity & telemetry inputs to recalculate your risk score and dynamic weekly premium.
+            <p className="text-xs text-ink-2">
+              Modify activity and telemetry inputs to recalculate your risk score and dynamic weekly premium.
             </p>
             <div className="space-y-3">
               <div>
-                <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Safety Driving Score</span>
-                  <span className="text-primary">{behavioralDraft.safetyDrivingScore}/100</span>
+                <div className="flex justify-between text-xs font-semibold mb-1">
+                  <span className="text-ink-2">Safety Driving Score</span>
+                  <span className="text-accent-text tabular-nums">{behavioralDraft.safetyDrivingScore}/100</span>
                 </div>
                 <input
                   type="range"
@@ -969,13 +937,13 @@ export const Dashboard: React.FC = () => {
                   onChange={(e) =>
                     setBehavioralDraft({ ...behavioralDraft, safetyDrivingScore: Number(e.target.value) })
                   }
-                  className="w-full accent-primary"
+                  className="w-full accent-accent"
                 />
               </div>
               <div>
-                <div className="flex justify-between text-xs font-bold mb-1">
-                  <span>Night Shift Ratio</span>
-                  <span className="text-primary">{behavioralDraft.nightShiftRatio}%</span>
+                <div className="flex justify-between text-xs font-semibold mb-1">
+                  <span className="text-ink-2">Night Shift Ratio</span>
+                  <span className="text-accent-text tabular-nums">{behavioralDraft.nightShiftRatio}%</span>
                 </div>
                 <input
                   type="range"
@@ -985,12 +953,12 @@ export const Dashboard: React.FC = () => {
                   onChange={(e) =>
                     setBehavioralDraft({ ...behavioralDraft, nightShiftRatio: Number(e.target.value) })
                   }
-                  className="w-full accent-primary"
+                  className="w-full accent-accent"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-bold text-secondary uppercase">Avg Daily Trips</label>
+                  <label className="block text-xs font-semibold text-ink-2 mb-1">Avg Daily Trips</label>
                   <input
                     type="number"
                     min={1}
@@ -999,11 +967,11 @@ export const Dashboard: React.FC = () => {
                     onChange={(e) =>
                       setBehavioralDraft({ ...behavioralDraft, avgDailyTrips: Number(e.target.value) })
                     }
-                    className="w-full mt-1 bg-surface-container-low rounded-xl p-2.5 text-sm font-bold"
+                    className="w-full insparx-input px-3 text-sm font-semibold tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-secondary uppercase">Harsh Braking / Wk</label>
+                  <label className="block text-xs font-semibold text-ink-2 mb-1">Harsh Braking / Wk</label>
                   <input
                     type="number"
                     min={0}
@@ -1012,17 +980,17 @@ export const Dashboard: React.FC = () => {
                     onChange={(e) =>
                       setBehavioralDraft({ ...behavioralDraft, harshBrakingEvents: Number(e.target.value) })
                     }
-                    className="w-full mt-1 bg-surface-container-low rounded-xl p-2.5 text-sm font-bold"
+                    className="w-full insparx-input px-3 text-sm font-semibold tabular-nums"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-bold text-secondary uppercase">Zone Risk</label>
+                  <label className="block text-xs font-semibold text-ink-2 mb-1">Zone Risk</label>
                   <select
                     value={behavioralDraft.zoneRiskLevel}
                     onChange={(e) => setBehavioralDraft({ ...behavioralDraft, zoneRiskLevel: e.target.value })}
-                    className="w-full mt-1 bg-surface-container-low rounded-xl p-2.5 text-sm font-bold"
+                    className="w-full insparx-input px-3 text-sm font-semibold"
                   >
                     <option value="Low">Low</option>
                     <option value="Moderate">Moderate</option>
@@ -1030,7 +998,7 @@ export const Dashboard: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-secondary uppercase">Outdoor Hrs / Day</label>
+                  <label className="block text-xs font-semibold text-ink-2 mb-1">Outdoor Hrs / Day</label>
                   <input
                     type="number"
                     min={1}
@@ -1039,18 +1007,19 @@ export const Dashboard: React.FC = () => {
                     onChange={(e) =>
                       setBehavioralDraft({ ...behavioralDraft, weatherExposureHours: Number(e.target.value) })
                     }
-                    className="w-full mt-1 bg-surface-container-low rounded-xl p-2.5 text-sm font-bold"
+                    className="w-full insparx-input px-3 text-sm font-semibold tabular-nums"
                   />
                 </div>
               </div>
             </div>
             <button
+              type="button"
               onClick={handleRecalculateBehavioral}
               disabled={loadingAI}
-              className="w-full luminous-gradient text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
+              className="w-full bg-accent hover:bg-accent-hover text-accent-ink py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-55 min-h-[44px] transition-colors"
             >
               {loadingAI ? <Icons.Loader2 className="w-4 h-4 animate-spin" /> : <Icons.Zap className="w-4 h-4" />}
-              {loadingAI ? 'Recalculating...' : 'Apply & Recalculate AI Premium'}
+              <span>{loadingAI ? 'Recalculating…' : 'Apply & Recalculate AI Premium'}</span>
             </button>
           </div>
         )}
@@ -1064,82 +1033,85 @@ export const Dashboard: React.FC = () => {
       >
         <div className="space-y-5">
           <div className="space-y-2">
-            <p className="text-xs font-bold text-secondary uppercase tracking-widest">Select Coverage Tier</p>
-            {(policiesMeta?.availableTiers || []).map((t: any) => (
+            <p className="text-xs font-semibold text-ink-2">Select Coverage Tier</p>
+            {(policiesMeta?.availableTiers || []).map((tierOpt: any) => (
               <button
-                key={t.tier}
-                onClick={() => setSelectedTier(t.tier)}
-                className={`w-full text-left p-4 rounded-2xl border transition-all ${
-                  selectedTier === t.tier
-                    ? 'border-primary bg-primary/5'
-                    : 'border-outline-variant bg-surface-container-low'
+                type="button"
+                key={tierOpt.tier}
+                onClick={() => setSelectedTier(tierOpt.tier)}
+                className={`w-full text-left p-3.5 rounded-lg border transition-colors ${
+                  selectedTier === tierOpt.tier
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-rule bg-paper-2 hover:bg-paper-3'
                 }`}
               >
-                <div className="flex justify-between items-center">
-                  <span className="font-headline font-bold text-on-surface">{t.tier}</span>
-                  <span className="font-bold text-primary text-sm">
-                    Base ₹{t.basePremium}/wk • Cover ₹{t.coverageLimit.toLocaleString('en-IN')}
+                <div className="flex justify-between items-center gap-2">
+                  <span className="font-headline font-bold text-ink text-sm">{tierOpt.tier}</span>
+                  <span className="font-semibold text-accent-text text-xs tabular-nums">
+                    Base ₹{tierOpt.basePremium}/wk · Cover ₹{tierOpt.coverageLimit.toLocaleString('en-IN')}
                   </span>
                 </div>
-                <p className="text-xs text-secondary mt-1">{t.description}</p>
+                <p className="text-xs text-ink-2 mt-1">{tierOpt.description}</p>
               </button>
             ))}
           </div>
           <div className="space-y-2">
-            <p className="text-xs font-bold text-secondary uppercase tracking-widest">Billing Option</p>
+            <p className="text-xs font-semibold text-ink-2">Billing Option</p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setSelectedBillingMode('weekly')}
-                className={`p-3 rounded-xl border text-left text-xs font-bold ${
+                className={`p-3 rounded-lg border text-left text-xs font-semibold transition-colors ${
                   selectedBillingMode === 'weekly'
-                    ? 'border-primary bg-primary/5 text-primary'
-                    : 'border-outline-variant text-on-surface'
+                    ? 'border-accent bg-accent-soft text-accent-text'
+                    : 'border-rule bg-paper-2 text-ink'
                 }`}
               >
-                Weekly Plan
-                <span className="block font-normal text-secondary mt-0.5">Fixed Monday 06:00 IST billing</span>
+                <span className="block whitespace-nowrap">Weekly Plan</span>
+                <span className="block font-normal text-ink-2 mt-0.5">Fixed Monday 06:00 IST billing</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedBillingMode('hourly')}
-                className={`p-3 rounded-xl border text-left text-xs font-bold ${
+                className={`p-3 rounded-lg border text-left text-xs font-semibold transition-colors ${
                   selectedBillingMode === 'hourly'
-                    ? 'border-primary bg-primary/5 text-primary'
-                    : 'border-outline-variant text-on-surface'
+                    ? 'border-accent bg-accent-soft text-accent-text'
+                    : 'border-rule bg-paper-2 text-ink'
                 }`}
               >
-                Pay-Per-Active-Hour
-                <span className="block font-normal text-secondary mt-0.5">
+                <span className="block whitespace-nowrap">Pay-Per-Active-Hour</span>
+                <span className="block font-normal text-ink-2 mt-0.5 tabular-nums">
                   ₹{selectedTier === 'Essential' ? '1.2' : selectedTier === 'Sanctuary Pro' ? '2.4' : '1.6'}/hr while on shift
                 </span>
               </button>
             </div>
           </div>
           <div className="space-y-2">
-            <p className="text-xs font-bold text-secondary uppercase tracking-widest">Optional Riders</p>
+            <p className="text-xs font-semibold text-ink-2">Optional Riders</p>
             {(policiesMeta?.availableAddons || []).map((a: any) => {
               const checked = selectedAddons.includes(a.name);
               return (
                 <button
+                  type="button"
                   key={a.name}
                   onClick={() => toggleAddon(a.name)}
-                  className={`w-full flex justify-between items-center p-3 rounded-xl border text-sm font-bold min-h-[44px] ${
-                    checked ? 'border-primary bg-primary/5 text-primary' : 'border-outline-variant text-on-surface'
+                  className={`w-full flex justify-between items-center p-3 rounded-lg border text-sm font-semibold min-h-[44px] transition-colors ${
+                    checked ? 'border-accent bg-accent-soft text-accent-text' : 'border-rule bg-paper-2 text-ink'
                   }`}
                 >
                   <span>{a.name}</span>
-                  <span>+₹{a.weeklyPrice}/wk</span>
+                  <span className="tabular-nums">+₹{a.weeklyPrice}/wk</span>
                 </button>
               );
             })}
           </div>
           <button
+            type="button"
             onClick={handleSavePolicyConfig}
             disabled={savingPolicy}
-            className="w-full luminous-gradient text-white py-3.5 rounded-2xl font-bold text-sm min-h-[48px]"
+            className="w-full bg-accent hover:bg-accent-hover text-accent-ink py-3 rounded-lg font-semibold text-sm min-h-[44px] transition-colors disabled:opacity-55"
           >
-            {savingPolicy ? 'Updating Policy...' : 'Save Policy & Recalculate'}
+            {savingPolicy ? 'Updating Policy…' : 'Save Policy & Recalculate'}
           </button>
         </div>
       </Modal>
@@ -1153,42 +1125,42 @@ export const Dashboard: React.FC = () => {
         {latestClaim && (
           <div className="space-y-4">
             <div
-              className={`p-5 rounded-2xl border flex items-center gap-4 ${
+              className={`p-4 rounded-lg border flex items-center gap-3.5 ${
                 latestClaim.status === 'REJECTED'
-                  ? 'bg-red-50 border-red-200 text-red-900'
+                  ? 'bg-error-soft border-error-rule text-error-ink'
                   : latestClaim.status === 'PENDING'
-                  ? 'bg-amber-50 border-amber-200 text-amber-900'
+                  ? 'bg-warning-soft border-warning-rule text-warning-ink'
                   : latestClaim.status === 'PROCESSING'
-                  ? 'bg-blue-50 border-blue-200 text-blue-900'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  ? 'bg-info-soft border-info-rule text-info-ink'
+                  : 'bg-success-soft border-success-rule text-success-ink'
               }`}
             >
-              <Icons.ShieldCheck className="w-7 h-7 shrink-0" />
+              <Icons.ShieldCheck className="w-6 h-6 shrink-0" />
               <div>
-                <h4 className="font-bold">
-                  {latestClaim.title} • {latestClaim.status}
+                <h4 className="font-bold text-sm">
+                  {latestClaim.title} ({latestClaim.status})
                 </h4>
-                <p className="text-xs opacity-80">{latestClaim.detail}</p>
+                <p className="text-xs opacity-90">{latestClaim.detail}</p>
               </div>
             </div>
-            <div className="space-y-2">
-              <div className="flex justify-between p-3 bg-surface-container-low rounded-xl text-sm">
-                <span className="text-secondary">Claim ID</span>
-                <span className="font-bold">{latestClaim.claimNumber}</span>
+            <dl className="divide-y divide-rule border border-rule rounded-lg bg-paper-2">
+              <div className="flex justify-between p-3 text-sm">
+                <dt className="text-ink-2">Claim ID</dt>
+                <dd className="font-semibold font-mono text-ink">{latestClaim.claimNumber}</dd>
               </div>
-              <div className="flex justify-between p-3 bg-surface-container-low rounded-xl text-sm">
-                <span className="text-secondary">Disruption Duration</span>
-                <span className="font-bold">{latestClaim.disruptionHours} Hours</span>
+              <div className="flex justify-between p-3 text-sm">
+                <dt className="text-ink-2">Disruption Duration</dt>
+                <dd className="font-semibold text-ink tabular-nums">{latestClaim.disruptionHours} Hours</dd>
               </div>
-              <div className="flex justify-between p-3 bg-surface-container-low rounded-xl text-sm">
-                <span className="text-secondary">Telemetry Confidence</span>
-                <span className="font-bold">{latestClaim.telemetryConfidence}%</span>
+              <div className="flex justify-between p-3 text-sm">
+                <dt className="text-ink-2">Telemetry Confidence</dt>
+                <dd className="font-semibold text-ink tabular-nums">{latestClaim.telemetryConfidence}%</dd>
               </div>
-              <div className="flex justify-between p-3 bg-surface-container-low rounded-xl text-sm">
-                <span className="text-secondary">Payout Amount</span>
-                <span className="font-bold text-emerald-600">{latestClaim.amount}</span>
+              <div className="flex justify-between p-3 text-sm">
+                <dt className="text-ink-2">Payout Amount</dt>
+                <dd className="font-semibold text-success-ink tabular-nums">{latestClaim.amount}</dd>
               </div>
-            </div>
+            </dl>
           </div>
         )}
       </Modal>
@@ -1200,70 +1172,70 @@ export const Dashboard: React.FC = () => {
         title="AI Dynamic Pricing Analysis"
       >
         {aiPricing ? (
-          <div className="space-y-6">
-            <div className="bg-primary/5 p-6 rounded-2xl border border-primary/10">
-              <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="space-y-5">
+            <div className="bg-paper-2 p-5 rounded-lg border border-rule space-y-3">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Icons.Zap className="text-primary w-5 h-5" />
-                  <h4 className="font-headline font-bold text-primary text-lg">Risk & Pricing Engine</h4>
+                  <Icons.Zap className="text-accent-text w-4 h-4" />
+                  <h4 className="font-headline font-bold text-ink text-base">Risk &amp; Pricing Engine</h4>
                 </div>
-                <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-surface-container-lowest text-primary border border-primary/15">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-surface text-accent-text border border-rule">
                   {aiPricing.source === 'gemini' ? 'Gemini AI' : 'Actuarial Engine'}
                 </span>
               </div>
-              <p className="text-sm text-on-surface-variant leading-relaxed mb-4">{aiPricing.riskAnalysis}</p>
-              <div className="p-4 bg-surface-container-lowest rounded-xl border border-primary/5 space-y-2">
-                <p className="text-[10px] font-bold text-secondary uppercase tracking-widest mb-1">Adjustment</p>
-                <p className="font-headline font-bold text-lg text-primary">{aiPricing.adjustmentReason}</p>
-                <div className="pt-2 border-t border-outline-variant/30 flex justify-between text-xs font-semibold">
-                  <span className="text-secondary">Safe Rider Streak Discount</span>
-                  <span className="text-emerald-600">
+              <p className="text-sm text-ink-2 leading-relaxed">{aiPricing.riskAnalysis}</p>
+              <div className="p-3.5 bg-surface rounded-lg border border-rule space-y-2">
+                <p className="text-xs font-medium text-ink-2">Adjustment</p>
+                <p className="font-headline font-bold text-base text-accent-text">{aiPricing.adjustmentReason}</p>
+                <div className="pt-2 border-t border-rule flex justify-between text-xs font-semibold tabular-nums">
+                  <span className="text-ink-2">Safe Rider Streak Discount</span>
+                  <span className="text-success-ink">
                     -₹{Number((aiPricing as any).safetyDiscount ?? data.safetyDiscount ?? 0)}/week
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <h5 className="font-bold text-on-surface text-xs uppercase tracking-widest">Coverage Recommendations</h5>
+            <div className="space-y-2">
+              <h5 className="font-semibold text-ink-2 text-xs">Coverage Recommendations</h5>
               {aiPricing.coverageSuggestions.map((suggestion, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 bg-surface-container-low rounded-xl">
-                  <Icons.PlusCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="text-sm font-medium text-on-surface">{suggestion}</span>
+                <div key={i} className="flex items-center gap-2.5 p-3 bg-paper-2 border border-rule rounded-lg">
+                  <Icons.PlusCircle className="w-4 h-4 text-success shrink-0" />
+                  <span className="text-sm font-medium text-ink">{suggestion}</span>
                 </div>
               ))}
             </div>
           </div>
         ) : (
           <div className="p-8 text-center">
-            <Icons.Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-secondary font-bold">Generating AI Insights...</p>
+            <Icons.Loader2 className="w-7 h-7 animate-spin text-accent-text mx-auto mb-3" />
+            <p className="text-ink-2 text-sm font-semibold">Generating AI Insights…</p>
           </div>
         )}
       </Modal>
 
-      {/* Premium History Modal with Recharts line chart */}
+      {/* Premium History Modal */}
       <Modal
         isOpen={activeModal === 'premium_history'}
         onClose={() => setActiveModal(null)}
         title="Dynamic Premium History"
       >
         <Suspense
-          fallback={<div className="h-48 flex items-center justify-center text-xs text-secondary">Loading chart...</div>}
+          fallback={<div className="h-48 flex items-center justify-center text-xs text-ink-2">Loading chart…</div>}
         >
           <PremiumHistoryChart data={data.premiumHistory || []} />
         </Suspense>
-        <div className="space-y-3">
+        <div className="divide-y divide-rule border border-rule rounded-lg bg-paper-2">
           {(data.premiumHistory || []).map((log: any, i: number) => (
-            <div key={i} className="flex justify-between items-center p-4 bg-surface-container-low rounded-2xl">
+            <div key={i} className="flex justify-between items-center p-3.5">
               <div className="pr-4">
-                <p className="font-bold text-on-surface">{log.date}</p>
-                <p className="text-[11px] text-secondary font-medium">{log.reasoning}</p>
+                <p className="font-semibold text-sm text-ink">{log.date}</p>
+                <p className="text-xs text-ink-2">{log.reasoning}</p>
               </div>
-              <div className="text-right shrink-0">
-                <p className="font-headline font-bold text-primary">₹{log.amount}</p>
-                <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-widest">
-                  {log.status} • {log.riskTier}
+              <div className="text-right shrink-0 tabular-nums">
+                <p className="font-headline font-bold text-sm text-accent-text">₹{log.amount}</p>
+                <p className="text-xs text-success-ink font-medium">
+                  {log.status}, {log.riskTier}
                 </p>
               </div>
             </div>
@@ -1283,16 +1255,16 @@ const WeatherStat = ({
   label: string;
   value: string;
 }) => (
-  <div className="p-3 rounded-2xl bg-surface-container-low flex items-center gap-2.5">
-    <div className="text-primary shrink-0">{React.cloneElement(icon, { className: 'w-4 h-4' })}</div>
+  <div className="p-3.5 flex items-center gap-2.5">
+    <div className="text-accent-text shrink-0">{React.cloneElement(icon, { className: 'w-4 h-4' })}</div>
     <div className="min-w-0">
-      <p className="text-[10px] font-bold uppercase text-secondary">{label}</p>
-      <p className="font-headline font-bold text-sm text-on-surface truncate">{value}</p>
+      <p className="text-xs font-medium text-ink-2">{label}</p>
+      <p className="font-headline font-bold text-sm text-ink truncate tabular-nums">{value}</p>
     </div>
   </div>
 );
 
-const ActionCard = ({
+const ActionRow = ({
   icon,
   title,
   desc,
@@ -1304,13 +1276,19 @@ const ActionCard = ({
   onClick?: () => void;
 }) => (
   <button
+    type="button"
     onClick={onClick}
-    className="flex flex-col items-start p-5 bg-surface-container-low hover:bg-surface-container-high transition-all rounded-2xl text-left group w-full border border-transparent hover:border-primary/10 min-h-[44px]"
+    className="flex items-center justify-between gap-3 p-4 hover:bg-paper-2 transition-colors text-left w-full min-h-[56px]"
   >
-    <div className="bg-primary/10 p-3 rounded-xl text-primary mb-3 group-hover:scale-105 transition-transform">
-      {React.cloneElement(icon, { className: 'w-6 h-6 fill-primary/20' })}
+    <div className="flex items-center gap-3 min-w-0">
+      <div className="bg-accent-soft p-2 rounded-lg text-accent-text shrink-0">
+        {React.cloneElement(icon, { className: 'w-4 h-4' })}
+      </div>
+      <div className="min-w-0">
+        <span className="block font-headline font-semibold text-ink text-sm">{title}</span>
+        <span className="block text-xs text-ink-2 truncate">{desc}</span>
+      </div>
     </div>
-    <span className="font-headline font-bold text-on-surface text-base">{title}</span>
-    <span className="text-xs text-on-surface-variant mt-1 font-medium">{desc}</span>
+    <Icons.ChevronRight className="w-4 h-4 text-muted shrink-0" />
   </button>
 );

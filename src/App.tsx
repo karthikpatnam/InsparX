@@ -54,10 +54,10 @@ export function AdminRouteGuard({
 }) {
   if (user?.role !== 'admin') {
     return (
-      <div className="p-8 text-center space-y-4 bg-surface-container-lowest rounded-3xl border border-error/20 max-w-lg mx-auto mt-8">
+      <div className="p-8 text-center space-y-4 insparx-card border-error-rule max-w-lg mx-auto mt-8">
         <Icons.ShieldCheck className="w-10 h-10 text-error mx-auto" />
-        <h2 className="font-headline font-bold text-xl text-on-surface">Admin Access Required</h2>
-        <p className="text-sm text-secondary">
+        <h2 className="font-headline font-bold text-xl text-ink">Admin Access Required</h2>
+        <p className="text-sm text-ink-2">
           You do not have administrator permissions to access this route.
         </p>
       </div>
@@ -103,7 +103,7 @@ function AppShell() {
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', darkMode ? '#080d1a' : '#003fb1');
+      meta.setAttribute('content', darkMode ? '#14171f' : '#003fb1');
     }
   }, [darkMode]);
 
@@ -181,9 +181,9 @@ function AppShell() {
 
   if (checkingSession) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3 text-primary">
-        <Icons.Loader2 className="w-8 h-8 animate-spin" />
-        <p className="text-sm font-bold text-secondary">Restoring your InsparX session...</p>
+      <div className="min-h-screen bg-paper flex flex-col items-center justify-center gap-3 text-accent-text">
+        <Icons.Loader2 className="w-7 h-7 animate-spin" />
+        <p className="text-sm font-semibold text-ink-2">Restoring your InsparX session…</p>
       </div>
     );
   }
@@ -238,9 +238,9 @@ function AppShell() {
         <ErrorBoundary>
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
           >
             <Routes>
               <Route

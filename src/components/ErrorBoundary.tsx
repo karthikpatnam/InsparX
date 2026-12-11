@@ -23,19 +23,19 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-error-container text-error flex items-center justify-center">
-            <Icons.AlertTriangle className="w-7 h-7" />
+        <div className="min-h-[60dvh] flex flex-col items-center justify-center p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-error-soft text-error-ink flex items-center justify-center">
+            <Icons.AlertTriangle className="w-6 h-6" />
           </div>
-          <h2 className="font-headline font-bold text-2xl text-on-surface">Unexpected UI Error</h2>
-          <p className="text-sm text-secondary max-w-md">{this.state.message}</p>
+          <h2 className="font-headline font-bold text-2xl text-ink">Unexpected UI Error</h2>
+          <p className="text-sm text-ink-2 max-w-md">{this.state.message}</p>
           <button
             type="button"
             onClick={() => {
               this.setState({ hasError: false, message: '' });
               window.location.href = '/';
             }}
-            className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-bold text-sm"
+            className="min-h-[44px] px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-sm transition-colors"
           >
             Return to Home
           </button>

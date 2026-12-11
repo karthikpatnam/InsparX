@@ -13,17 +13,17 @@ interface ZoneMapProps {
 }
 
 const RISK_COLORS: Record<string, { stroke: string; fill: string }> = {
-  Low: { stroke: '#059669', fill: '#10b981' },
-  Moderate: { stroke: '#1a56db', fill: '#3b82f6' },
-  Elevated: { stroke: '#d97706', fill: '#f59e0b' },
-  High: { stroke: '#dc2626', fill: '#ef4444' },
+  Low: { stroke: 'var(--insparx-success)', fill: 'var(--insparx-success)' },
+  Moderate: { stroke: 'var(--insparx-accent)', fill: 'var(--insparx-accent)' },
+  Elevated: { stroke: 'var(--insparx-warning)', fill: 'var(--insparx-warning)' },
+  High: { stroke: 'var(--insparx-error)', fill: 'var(--insparx-error)' },
 };
 
 const riderMarkerIcon = L.divIcon({
   className: 'insparx-rider-pin',
-  html: `<div style="width:18px;height:18px;border-radius:9999px;background:#003fb1;border:3px solid #ffffff;box-shadow:0 2px 10px rgba(0,63,177,0.45);"></div>`,
-  iconSize: [18, 18],
-  iconAnchor: [9, 9],
+  html: '<div class="w-4 h-4 rounded-full bg-accent border-2 border-surface shadow-sm"></div>',
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
 });
 
 export const ZoneMap: React.FC<ZoneMapProps> = ({
@@ -45,7 +45,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({
       className="w-full h-full min-h-[380px] z-0"
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution="&copy; OpenStreetMap contributors"
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <Circle
@@ -54,7 +54,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({
         pathOptions={{
           color: palette.stroke,
           fillColor: palette.fill,
-          fillOpacity: 0.22,
+          fillOpacity: 0.18,
           weight: 2,
         }}
       />
@@ -62,7 +62,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({
         <Popup>
           <div className="text-xs font-sans">
             <p className="font-bold">{zoneLabel || city}</p>
-            <p>
+            <p className="tabular-nums">
               Risk: {riskTier} ({numericRiskScore}/100)
             </p>
           </div>

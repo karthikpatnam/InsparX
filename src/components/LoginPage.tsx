@@ -609,44 +609,42 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-surface flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[980px] grid grid-cols-1 lg:grid-cols-12 bg-surface-container-lowest rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(8,22,51,0.08)] border border-outline-variant">
-        {/* Left Brand Column (Clean & Minimal) */}
-        <div className="hidden lg:flex lg:col-span-5 bg-[#081633] text-white p-10 flex-col justify-between relative overflow-hidden">
-          <div className="absolute -bottom-24 -right-24 w-64 h-64 rounded-full bg-[#1a56db]/25 blur-3xl pointer-events-none" />
-
-          <div className="relative z-10">
+    <div className="min-h-screen bg-paper text-ink flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-[940px] grid grid-cols-1 lg:grid-cols-12 bg-surface rounded-xl overflow-hidden border border-rule">
+        {/* Left Brand Column (Utilitarian Fintech) */}
+        <div className="hidden lg:flex lg:col-span-5 bg-brand-navy text-brand-navy-ink p-10 flex-col justify-between">
+          <div>
             <div className="flex items-center gap-2.5 mb-10">
-              <div className="w-9 h-9 rounded-xl bg-[#1a56db] flex items-center justify-center">
-                <Icons.Shield className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 rounded-lg bg-accent flex items-center justify-center">
+                <Icons.Shield className="w-5 h-5 text-accent-ink" />
               </div>
-              <span className="font-headline font-extrabold text-lg tracking-tight">InsparX</span>
+              <span className="font-headline font-bold text-lg tracking-tight">InsparX</span>
             </div>
 
-            <h1 className="font-headline text-3xl font-extrabold tracking-tight leading-tight">
+            <h1 className="font-headline text-3xl font-bold tracking-tight leading-tight">
               Shift protection, simplified.
             </h1>
-            <p className="mt-3 text-slate-300 text-sm leading-relaxed">
+            <p className="mt-3 text-brand-navy-ink/80 text-sm leading-relaxed">
               Automatic weather and disruption cover with instant UPI payouts for Indian delivery riders.
             </p>
           </div>
 
-          <ul className="relative z-10 space-y-3.5 text-sm text-slate-200 my-8">
+          <ul className="space-y-3.5 text-sm text-brand-navy-ink/90 my-8 border-t border-b border-brand-navy-ink/15 py-6">
             <li className="flex items-center gap-3">
-              <Icons.CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <Icons.CheckCircle2 className="w-4 h-4 text-success shrink-0" />
               <span>Zero-touch weather &amp; AQI triggers</span>
             </li>
             <li className="flex items-center gap-3">
-              <Icons.Zap className="w-4 h-4 text-sky-400 shrink-0" />
+              <Icons.Zap className="w-4 h-4 text-info shrink-0" />
               <span>Instant UPI payouts under 60 seconds</span>
             </li>
             <li className="flex items-center gap-3">
-              <Icons.ShieldCheck className="w-4 h-4 text-blue-300 shrink-0" />
+              <Icons.ShieldCheck className="w-4 h-4 text-brand-navy-ink/80 shrink-0" />
               <span>Flexible weekly or per-shift cover</span>
             </li>
           </ul>
 
-          <p className="relative z-10 text-xs text-slate-400">
+          <p className="text-xs text-brand-navy-ink/70">
             Built for Swiggy, Zomato, Uber &amp; Blinkit partners.
           </p>
         </div>
@@ -656,15 +654,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
           <div className="w-full max-w-[400px] mx-auto">
             {/* Mobile Brand */}
             <div className="flex items-center gap-2.5 mb-6 lg:hidden">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                <Icons.Shield className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center">
+                <Icons.Shield className="w-4 h-4 text-accent-ink" />
               </div>
-              <span className="font-headline font-extrabold text-lg text-on-surface">InsparX</span>
+              <span className="font-headline font-bold text-lg text-ink">InsparX</span>
             </div>
 
             {/* Heading */}
             <div className="mb-6">
-              <h2 className="font-headline text-2xl font-extrabold text-on-surface tracking-tight">
+              <h2 className="font-headline text-2xl font-bold text-ink tracking-tight">
                 {view === 'signin'
                   ? 'Welcome back'
                   : view === 'signup'
@@ -673,7 +671,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                   ? 'Sign in with mobile'
                   : 'Enter verification code'}
               </h2>
-              <p className="text-sm text-secondary mt-1">
+              <p className="text-sm text-ink-2 mt-1">
                 {view === 'signin'
                   ? 'Sign in with Google, email, or your 10-digit mobile.'
                   : view === 'signup'
@@ -686,9 +684,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
 
             {/* Auto-detected saved login status */}
             {autoDetecting && (
-              <div className="mb-4 flex items-center gap-2.5 rounded-xl bg-primary/10 border border-primary/20 px-3.5 py-2.5 text-xs font-semibold text-primary">
+              <div className="mb-4 flex items-center gap-2.5 rounded-lg bg-accent-soft border border-rule px-3.5 py-2.5 text-xs font-semibold text-accent-text">
                 <Icons.Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                <span>Signing you in with detected saved account...</span>
+                <span>Signing you in with detected saved account…</span>
               </div>
             )}
 
@@ -697,20 +695,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
               <button
                 type="button"
                 onClick={handleUseLastAccount}
-                className="w-full mb-4 flex items-center justify-between gap-3 rounded-xl border border-outline-variant bg-surface-container-low hover:border-primary/40 px-3.5 py-2.5 text-left transition-colors"
+                className="w-full mb-4 flex items-center justify-between gap-3 rounded-lg border border-rule bg-paper-2 hover:border-accent px-3.5 py-2.5 text-left transition-colors"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-accent-soft text-accent-text font-bold text-xs flex items-center justify-center shrink-0">
                     {(lastAccount.name || lastAccount.email)[0]?.toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-on-surface truncate">
+                    <p className="text-xs font-semibold text-ink truncate">
                       Continue as {lastAccount.name || lastAccount.email}
                     </p>
-                    <p className="text-[11px] text-secondary truncate">{lastAccount.email}</p>
+                    <p className="text-xs text-ink-2 truncate">{lastAccount.email}</p>
                   </div>
                 </div>
-                <Icons.ArrowRight className="w-3.5 h-3.5 text-primary shrink-0" />
+                <Icons.ArrowRight className="w-3.5 h-3.5 text-accent-text shrink-0" />
               </button>
             )}
 
@@ -731,7 +729,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                     type="button"
                     onClick={handleContinueWithGoogle}
                     disabled={loading || googleLoading}
-                    className="w-full h-11 flex items-center justify-center gap-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-sm font-semibold text-on-surface transition-colors disabled:opacity-50"
+                    className="w-full h-11 flex items-center justify-center gap-2.5 rounded-lg border border-rule-2 bg-surface hover:bg-paper-2 text-sm font-semibold text-ink transition-colors disabled:opacity-55"
                   >
                     {googleLoading ? (
                       <Icons.Loader2 className="w-4 h-4 animate-spin" />
@@ -760,11 +758,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 )}
 
                 <div className="relative flex items-center my-5">
-                  <div className="flex-grow border-t border-outline-variant" />
-                  <span className="px-3 text-[11px] font-medium text-secondary uppercase tracking-wider">
-                    or
-                  </span>
-                  <div className="flex-grow border-t border-outline-variant" />
+                  <div className="flex-grow border-t border-rule" />
+                  <span className="px-3 text-xs font-medium text-ink-2">or</span>
+                  <div className="flex-grow border-t border-rule" />
                 </div>
               </div>
             )}
@@ -782,20 +778,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label htmlFor="signin-email" className="block text-xs font-semibold text-on-surface-variant">
+                    <label htmlFor="signin-email" className="block text-xs font-semibold text-ink-2">
                       Email or mobile number
                     </label>
                     {looksLikePhone && (
-                      <span className="text-[11px] font-semibold text-primary">
+                      <span className="text-xs font-semibold text-accent-text">
                         Mobile detected · OTP
                       </span>
                     )}
                   </div>
                   <div className="relative">
                     {looksLikePhone ? (
-                      <Icons.Phone className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Icons.Phone className="w-4 h-4 text-accent-text absolute left-3.5 top-1/2 -translate-y-1/2" />
                     ) : (
-                      <Icons.Mail className="w-4 h-4 text-outline absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Icons.Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                     )}
                     <input
                       id="signin-email"
@@ -806,7 +802,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@gmail.com or 9876543210"
-                      className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl pl-10 pr-3.5 text-sm text-on-surface transition-colors"
+                      className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg pl-10 pr-3.5 text-sm text-ink transition-colors"
                     />
                   </div>
 
@@ -821,7 +817,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                             setEmail(suggestion);
                             signinPasswordRef.current?.focus();
                           }}
-                          className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-primary/10 text-secondary hover:text-primary border border-outline-variant transition-colors"
+                          className="text-xs font-medium px-2.5 py-1 rounded-md bg-paper-2 hover:bg-accent-soft text-ink-2 hover:text-accent-text border border-rule transition-colors"
                         >
                           {suggestion}
                         </button>
@@ -832,11 +828,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
 
                 {!looksLikePhone && (
                   <div className="space-y-1.5">
-                    <label htmlFor="signin-password" className="block text-xs font-semibold text-on-surface-variant">
+                    <label htmlFor="signin-password" className="block text-xs font-semibold text-ink-2">
                       Password
                     </label>
                     <div className="relative">
-                      <Icons.Lock className="w-4 h-4 text-outline absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Icons.Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         ref={signinPasswordRef}
                         id="signin-password"
@@ -847,13 +843,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl pl-10 pr-10 text-sm text-on-surface transition-colors"
+                        className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg pl-10 pr-10 text-sm text-ink transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1.5"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1.5"
                       >
                         {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                       </button>
@@ -862,7 +858,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 )}
 
                 {detectedCredential && email === detectedCredential.email && !error && (
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+                  <p className="text-xs text-success-ink font-medium flex items-center gap-1.5">
                     <Icons.CheckCircle2 className="w-3.5 h-3.5" />
                     Saved credentials auto-detected for {detectedCredential.email}
                   </p>
@@ -871,7 +867,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 {error && (
                   <div
                     role="alert"
-                    className="bg-error-container border border-error/20 text-error text-xs font-semibold px-3.5 py-2.5 rounded-xl"
+                    className="bg-error-soft border border-error-rule text-error-ink text-xs font-semibold px-3.5 py-2.5 rounded-lg"
                   >
                     {error}
                   </div>
@@ -880,12 +876,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-11 bg-primary hover:bg-primary-container text-on-primary font-headline font-bold text-sm rounded-xl shadow-sm active:scale-[0.99] transition-all disabled:opacity-50 flex justify-center items-center gap-2"
+                  className="w-full h-11 bg-accent hover:bg-accent-hover text-accent-ink font-headline font-semibold text-sm rounded-lg transition-colors disabled:opacity-55 flex justify-center items-center gap-2 whitespace-nowrap"
                 >
                   {loading ? (
                     <>
                       <Icons.Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{looksLikePhone ? 'Sending OTP...' : 'Signing in...'}</span>
+                      <span>{looksLikePhone ? 'Sending OTP…' : 'Signing in…'}</span>
                     </>
                   ) : (
                     <span>{looksLikePhone ? 'Send OTP code' : 'Sign in'}</span>
@@ -906,7 +902,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 className="space-y-3.5"
               >
                 <div className="space-y-1.5">
-                  <label htmlFor="signup-name" className="block text-xs font-semibold text-on-surface-variant">
+                  <label htmlFor="signup-name" className="block text-xs font-semibold text-ink-2">
                     Full name
                   </label>
                   <input
@@ -918,16 +914,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Rahul Sharma"
-                    className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl px-3.5 text-sm text-on-surface transition-colors"
+                    className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg px-3.5 text-sm text-ink transition-colors"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="signup-email" className="block text-xs font-semibold text-on-surface-variant">
+                  <label htmlFor="signup-email" className="block text-xs font-semibold text-ink-2">
                     Email address
                   </label>
                   <div className="relative">
-                    <Icons.Mail className="w-4 h-4 text-outline absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Icons.Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       id="signup-email"
                       name="username"
@@ -937,7 +933,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="rahul@gmail.com"
-                      className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl pl-10 pr-3.5 text-sm text-on-surface transition-colors"
+                      className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg pl-10 pr-3.5 text-sm text-ink transition-colors"
                     />
                   </div>
                   {domainSuggestions.length > 0 && (
@@ -947,7 +943,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                           key={suggestion}
                           type="button"
                           onClick={() => setEmail(suggestion)}
-                          className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-primary/10 text-secondary hover:text-primary border border-outline-variant transition-colors"
+                          className="text-xs font-medium px-2.5 py-1 rounded-md bg-paper-2 hover:bg-accent-soft text-ink-2 hover:text-accent-text border border-rule transition-colors"
                         >
                           {suggestion}
                         </button>
@@ -958,20 +954,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label htmlFor="signup-password" className="block text-xs font-semibold text-on-surface-variant">
+                    <label htmlFor="signup-password" className="block text-xs font-semibold text-ink-2">
                       Password
                     </label>
                     <button
                       type="button"
                       onClick={handleSuggestPassword}
-                      className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
+                      className="text-xs font-semibold text-accent-text hover:underline flex items-center gap-1"
                     >
-                      <Icons.Sparkles className="w-3 h-3" />
+                      <Icons.KeyRound className="w-3 h-3" />
                       {suggestedPasswordCopied ? 'Suggested & copied' : 'Suggest password'}
                     </button>
                   </div>
                   <div className="relative">
-                    <Icons.Lock className="w-4 h-4 text-outline absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Icons.Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       id="signup-password"
                       name="new-password"
@@ -982,13 +978,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="8+ chars with letter & number"
-                      className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl pl-10 pr-10 text-sm text-on-surface transition-colors"
+                      className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg pl-10 pr-10 text-sm text-ink transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1.5"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink p-1.5"
                     >
                       {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                     </button>
@@ -1003,18 +999,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                             className={`h-1 rounded-full transition-colors ${
                               passwordStrength.score >= step
                                 ? passwordStrength.score === 3
-                                  ? 'bg-emerald-500'
+                                  ? 'bg-success'
                                   : passwordStrength.score === 2
-                                  ? 'bg-amber-500'
-                                  : 'bg-red-500'
-                                : 'bg-outline-variant'
+                                  ? 'bg-warning'
+                                  : 'bg-error'
+                                : 'bg-rule'
                             }`}
                           />
                         ))}
                       </div>
-                      <p className="text-[11px] text-secondary">
-                        Strength: <span className="font-semibold text-on-surface">{passwordStrength.label}</span>
-                        {' · '}8+ chars, letter &amp; number
+                      <p className="text-xs text-ink-2">
+                        Strength: <span className="font-semibold text-ink">{passwordStrength.label}</span> (8+ chars, letter &amp; number)
                       </p>
                     </div>
                   )}
@@ -1024,7 +1019,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                   <div className="space-y-1.5">
                     <label
                       htmlFor="signup-confirm-password"
-                      className="block text-xs font-semibold text-on-surface-variant"
+                      className="block text-xs font-semibold text-ink-2"
                     >
                       Confirm password
                     </label>
@@ -1037,11 +1032,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
-                      className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl px-3.5 text-sm text-on-surface transition-colors"
+                      className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg px-3.5 text-sm text-ink transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="signup-phone" className="block text-xs font-semibold text-on-surface-variant">
+                    <label htmlFor="signup-phone" className="block text-xs font-semibold text-ink-2">
                       Mobile (optional)
                     </label>
                     <input
@@ -1052,7 +1047,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                       value={optionalPhone}
                       onChange={(e) => setOptionalPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       placeholder="9876543210"
-                      className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl px-3.5 text-sm text-on-surface transition-colors"
+                      className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg px-3.5 text-sm text-ink transition-colors"
                     />
                   </div>
                 </div>
@@ -1060,7 +1055,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 {error && (
                   <div
                     role="alert"
-                    className="bg-error-container border border-error/20 text-error text-xs font-semibold px-3.5 py-2.5 rounded-xl"
+                    className="bg-error-soft border border-error-rule text-error-ink text-xs font-semibold px-3.5 py-2.5 rounded-lg"
                   >
                     {error}
                   </div>
@@ -1069,12 +1064,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-11 bg-primary hover:bg-primary-container text-on-primary font-headline font-bold text-sm rounded-xl shadow-sm active:scale-[0.99] transition-all disabled:opacity-50 flex justify-center items-center gap-2"
+                  className="w-full h-11 bg-accent hover:bg-accent-hover text-accent-ink font-headline font-semibold text-sm rounded-lg transition-colors disabled:opacity-55 flex justify-center items-center gap-2 whitespace-nowrap"
                 >
                   {loading ? (
                     <>
                       <Icons.Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Creating account...</span>
+                      <span>Creating account…</span>
                     </>
                   ) : (
                     <span>Create account</span>
@@ -1088,11 +1083,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
               <form key="otp-form" id="insparx-otp-form" onSubmit={handleVerifyOtp} className="space-y-4">
                 {otpStep === 'phone' ? (
                   <div className="space-y-1.5">
-                    <label htmlFor="otp-phone" className="block text-xs font-semibold text-on-surface-variant">
+                    <label htmlFor="otp-phone" className="block text-xs font-semibold text-ink-2">
                       Mobile number
                     </label>
                     <div className="relative">
-                      <span className="text-sm font-semibold text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 border-r border-outline-variant pr-2.5">
+                      <span className="text-sm font-semibold text-ink-2 absolute left-3.5 top-1/2 -translate-y-1/2 border-r border-rule pr-2.5">
                         +91
                       </span>
                       <input
@@ -1101,7 +1096,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                         type="tel"
                         autoComplete="tel-national"
                         required
-                        className="w-full h-11 bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl pl-14 pr-3.5 text-on-surface font-headline font-bold text-base tracking-wide transition-colors"
+                        className="w-full h-11 bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg pl-14 pr-3.5 text-ink font-headline font-bold text-base tabular-nums transition-colors"
                         placeholder="9876543210"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
@@ -1110,7 +1105,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <label className="block text-xs font-semibold text-on-surface-variant">
+                    <label className="block text-xs font-semibold text-ink-2">
                       6-digit verification code
                     </label>
                     <div className="flex justify-between gap-2">
@@ -1119,7 +1114,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                           key={i}
                           aria-label={`OTP digit ${i + 1}`}
                           autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                          className="w-full aspect-square max-w-[50px] bg-surface-container-low border border-outline-variant focus:border-primary focus:bg-surface-container-lowest focus:outline-none rounded-xl text-center font-headline font-bold text-lg text-primary transition-colors"
+                          className="w-full aspect-square max-w-[50px] bg-paper-2 border border-rule-2 focus:border-accent focus:bg-surface rounded-lg text-center font-headline font-bold text-lg text-accent-text tabular-nums transition-colors"
                           maxLength={1}
                           type="text"
                           inputMode="numeric"
@@ -1144,14 +1139,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                     </div>
 
                     {demoOtp && (
-                      <div className="flex items-center justify-between bg-primary/10 border border-primary/20 px-3.5 py-2 rounded-xl text-xs">
-                        <span className="text-on-surface">
-                          Verification code: <strong className="text-primary font-bold">{demoOtp}</strong>
+                      <div className="flex items-center justify-between bg-accent-soft border border-rule px-3.5 py-2 rounded-lg text-xs">
+                        <span className="text-ink">
+                          Verification code: <strong className="text-accent-text font-bold tabular-nums">{demoOtp}</strong>
                         </span>
                         <button
                           type="button"
                           onClick={() => setOtp(demoOtp.split(''))}
-                          className="text-primary font-semibold hover:underline"
+                          className="text-accent-text font-semibold hover:underline"
                         >
                           Fill code
                         </button>
@@ -1166,17 +1161,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                           setError(null);
                           setOtp(['', '', '', '', '', '']);
                         }}
-                        className="font-semibold text-primary hover:underline"
+                        className="font-semibold text-accent-text hover:underline whitespace-nowrap"
                       >
                         Change number
                       </button>
                       {resendTimer > 0 ? (
-                        <span className="text-secondary">Resend in {resendTimer}s</span>
+                        <span className="text-ink-2 tabular-nums">Resend in {resendTimer}s</span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => triggerOtpForPhone(phone)}
-                          className="font-semibold text-primary hover:underline"
+                          className="font-semibold text-accent-text hover:underline whitespace-nowrap"
                         >
                           Resend code
                         </button>
@@ -1188,7 +1183,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 {error && (
                   <div
                     role="alert"
-                    className="bg-error-container border border-error/20 text-error text-xs font-semibold px-3.5 py-2.5 rounded-xl"
+                    className="bg-error-soft border border-error-rule text-error-ink text-xs font-semibold px-3.5 py-2.5 rounded-lg"
                   >
                     {error}
                   </div>
@@ -1197,12 +1192,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 <button
                   type="submit"
                   disabled={loading || (otpStep === 'phone' ? phone.length < 10 : otp.some((d) => !d))}
-                  className="w-full h-11 bg-primary hover:bg-primary-container text-on-primary font-headline font-bold text-sm rounded-xl shadow-sm active:scale-[0.99] transition-all disabled:opacity-50 flex justify-center items-center gap-2"
+                  className="w-full h-11 bg-accent hover:bg-accent-hover text-accent-ink font-headline font-semibold text-sm rounded-lg transition-colors disabled:opacity-55 flex justify-center items-center gap-2 whitespace-nowrap"
                 >
                   {loading ? (
                     <>
                       <Icons.Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Verifying...</span>
+                      <span>Verifying…</span>
                     </>
                   ) : (
                     <span>{otpStep === 'phone' ? 'Send verification code' : 'Verify & sign in'}</span>
@@ -1211,13 +1206,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
               </form>
             )}
 
-            {/* Simple Secondary Mode Switch Links */}
+            {/* Secondary Mode Switch Links */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs">
               {view === 'signin' ? (
                 <button
                   type="button"
                   onClick={() => switchView('signup')}
-                  className="font-semibold text-primary hover:underline"
+                  className="font-semibold text-accent-text hover:underline whitespace-nowrap"
                 >
                   New to InsparX? Create account
                 </button>
@@ -1225,7 +1220,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 <button
                   type="button"
                   onClick={() => switchView('signin')}
-                  className="font-semibold text-primary hover:underline"
+                  className="font-semibold text-accent-text hover:underline whitespace-nowrap"
                 >
                   Already have an account? Sign in
                 </button>
@@ -1238,7 +1233,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                     setOtpStep('phone');
                     switchView('otp');
                   }}
-                  className="font-medium text-secondary hover:text-on-surface"
+                  className="font-medium text-ink-2 hover:text-ink"
                 >
                   Use Mobile OTP
                 </button>
@@ -1246,7 +1241,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
                 <button
                   type="button"
                   onClick={() => switchView('signin')}
-                  className="font-medium text-secondary hover:text-on-surface"
+                  className="font-medium text-ink-2 hover:text-ink"
                 >
                   Use Email &amp; password
                 </button>
@@ -1254,10 +1249,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, initialError = nu
             </div>
 
             {/* Public Transparency Footer */}
-            <div className="mt-7 pt-4 border-t border-outline-variant flex items-center justify-between text-xs">
-              <span className="text-secondary">Parametric shift protection</span>
-              <Link to="/triggers" className="font-semibold text-primary hover:underline">
-                Public Trigger Log →
+            <div className="mt-7 pt-4 border-t border-rule flex items-center justify-between text-xs">
+              <span className="text-ink-2">Parametric shift protection</span>
+              <Link to="/triggers" className="font-semibold text-accent-text hover:underline inline-flex items-center gap-1">
+                <span>Public Trigger Log</span>
+                <Icons.ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>

@@ -84,7 +84,7 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
       setPolicy(res.policy);
       toast.success(
         res.policy.status === 'PAUSED'
-          ? 'Cover paused — no weekly premium charged until resumed'
+          ? 'Cover paused: no weekly premium charged until resumed'
           : `Cover resumed (${res.policy.status})`
       );
     } catch (err) {
@@ -107,7 +107,7 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
       setProfile(res.profile);
       setPolicy(res.policy);
       setMessage(
-        `Updated behavioral telemetry — weekly premium is now ₹${res.policy.dynamicPremium}/wk (${res.policy.riskTier} Risk).`
+        `Updated behavioral telemetry: weekly premium is now ₹${res.policy.dynamicPremium}/wk (${res.policy.riskTier} Risk).`
       );
       toast.success('Behavioral telemetry updated');
     } catch (err) {
@@ -160,10 +160,14 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
   if (loading) return <CardsSkeleton />;
   if (error || !profile) {
     return (
-      <div className="p-8 text-center space-y-4 bg-surface-container-lowest rounded-3xl border border-error/20">
+      <div className="p-8 text-center space-y-4 insparx-card border-error-rule">
         <Icons.AlertTriangle className="w-8 h-8 text-error mx-auto" />
-        <p className="text-error font-bold">{error || 'Profile unavailable.'}</p>
-        <button onClick={loadProfile} className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold min-h-[44px]">
+        <p className="text-error-ink font-semibold">{error || 'Profile unavailable.'}</p>
+        <button
+          type="button"
+          onClick={loadProfile}
+          className="px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-sm font-semibold min-h-[44px] transition-colors"
+        >
           Retry
         </button>
       </div>
@@ -171,84 +175,85 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-on-surface tracking-tight mb-2">
+          <h1 className="font-headline font-bold text-2xl md:text-3xl text-ink tracking-tight">
             {t('profile.title')}
           </h1>
-          <p className="text-secondary text-base md:text-lg">
+          <p className="text-ink-2 text-sm md:text-base mt-1">
             Manage your UPI payout handle, shift cover status, consents, and behavioral telemetry.
           </p>
         </div>
         {onLogout && (
           <button
+            type="button"
             onClick={onLogout}
-            className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-error-container/60 text-error font-bold text-sm hover:bg-error-container transition-colors min-h-[44px]"
+            className="self-start sm:self-auto flex items-center gap-2 px-4 py-2 rounded-lg bg-error-soft text-error-ink border border-error-rule font-semibold text-sm hover:opacity-90 transition-opacity min-h-[44px]"
           >
             <Icons.LogOut className="w-4 h-4" />
-            Sign Out
+            <span>Sign Out</span>
           </button>
         )}
       </section>
 
       {/* Identity Card */}
-      <div className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl shadow-sm border border-outline-variant/40">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl md:text-3xl font-bold shrink-0">
+      <div className="insparx-card p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-full bg-accent-soft flex items-center justify-center text-accent-text text-xl font-bold shrink-0">
               {profile.name?.charAt(0) || 'U'}
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="font-headline font-bold text-2xl text-on-surface">{profile.name || 'InsparX Worker'}</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-headline font-bold text-xl text-ink">{profile.name || 'InsparX Worker'}</h2>
                 <span
-                  className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                    profile.role === 'admin' ? 'bg-[#081633] text-white' : 'bg-primary/10 text-primary'
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-md ${
+                    profile.role === 'admin' ? 'bg-brand-navy text-brand-navy-ink' : 'bg-accent-soft text-accent-text'
                   }`}
                 >
                   {profile.role || 'worker'}
                 </span>
               </div>
-              <p className="text-secondary font-medium text-sm">
+              <p className="text-ink-2 text-sm mt-0.5">
                 {profile.city || 'Mumbai'}
-                {profile.email ? ` • ${profile.email}` : ''}
-                {profile.phone ? ` • +91 ${profile.phone}` : ''}
+                {profile.email ? `, ${profile.email}` : ''}
+                {profile.phone ? `, +91 ${profile.phone}` : ''}
               </p>
             </div>
           </div>
           {policy && (
-            <div className="bg-primary/5 px-5 py-3 rounded-2xl border border-primary/10">
-              <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">Active Policy</p>
-              <p className="font-headline font-extrabold text-primary text-lg">
-                {policy.tier} • {policy.policyNumber}
+            <div className="bg-paper-2 border border-rule px-4 py-2.5 rounded-lg">
+              <p className="text-xs font-medium text-ink-2">Active Policy</p>
+              <p className="font-headline font-bold text-accent-text text-base tabular-nums">
+                {policy.tier} ({policy.policyNumber})
               </p>
             </div>
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <ProfileField label="Date of Birth" value={profile.dob} icon={<Icons.Clock />} />
-          <ProfileField label="Gender" value={profile.gender} icon={<Icons.User />} />
-          <ProfileField label="Platform" value={profile.platform} icon={<Icons.ShoppingBasket />} />
-          <ProfileField label="Work Type" value={profile.workType} icon={<Icons.Zap />} />
-          <ProfileField label="Working Hours" value={`${profile.workingHours} hrs/day`} icon={<Icons.Clock />} />
-          <ProfileField label="Daily Earnings" value={`₹${profile.dailyEarnings}`} icon={<Icons.IndianRupee />} />
-        </div>
+        <dl className="grid grid-cols-2 md:grid-cols-3 border border-rule rounded-lg overflow-hidden bg-paper-2 divide-y md:divide-y-0 md:divide-x divide-rule">
+          <ProfileField label="Date of Birth" value={profile.dob} />
+          <ProfileField label="Gender" value={profile.gender} />
+          <ProfileField label="Platform" value={profile.platform} />
+          <ProfileField label="Work Type" value={profile.workType} />
+          <ProfileField label="Working Hours" value={`${profile.workingHours} hrs/day`} />
+          <ProfileField label="Daily Earnings" value={`₹${profile.dailyEarnings}`} />
+        </dl>
       </div>
 
-      {/* UPI ID, Telemetry Consents & Language */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl shadow-sm border border-outline-variant/40 space-y-5">
+      {/* UPI ID, Consents & Cover Status */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="insparx-card p-6 space-y-5">
           <div>
-            <h3 className="font-headline font-bold text-xl text-on-surface">UPI Payout & Consent Settings</h3>
-            <p className="text-xs text-secondary mt-1">
+            <h3 className="font-headline font-bold text-lg text-ink">UPI Payout &amp; Consent Settings</h3>
+            <p className="text-xs text-ink-2 mt-1">
               Sanctuary Pro members with a verified UPI ID receive instant zero-touch payouts.
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="profile-upi" className="text-xs font-bold text-secondary uppercase tracking-wider">
+            <label htmlFor="profile-upi" className="block text-xs font-semibold text-ink-2">
               UPI ID {profile.maskedUpiId ? `(Masked in receipts: ${profile.maskedUpiId})` : ''}
             </label>
             <input
@@ -257,11 +262,11 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
               value={upiInput}
               onChange={(e) => setUpiInput(e.target.value)}
               placeholder="rahul.verma@okaxis"
-              className="w-full bg-surface-container-low rounded-xl p-3.5 text-sm font-semibold text-on-surface"
+              className="w-full insparx-input px-3.5 text-sm font-medium"
             />
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-rule border border-rule rounded-lg bg-paper-2">
             <ToggleRow
               label="Location Telemetry Consent"
               desc="Required for zero-touch weather triggers in your city"
@@ -280,9 +285,10 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
             />
           </div>
 
-          <div className="space-y-1.5 pt-2">
-            <label className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-1.5">
-              <Icons.Globe className="w-3.5 h-3.5" /> App Language
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-ink-2 flex items-center gap-1.5">
+              <Icons.Globe className="w-3.5 h-3.5" />
+              <span>App Language</span>
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(
@@ -296,10 +302,10 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
                   key={opt.code}
                   type="button"
                   onClick={() => setLanguage(opt.code)}
-                  className={`min-h-[44px] rounded-xl text-xs font-bold transition-all ${
+                  className={`min-h-[42px] rounded-lg text-xs font-semibold border transition-colors ${
                     language === opt.code
-                      ? 'bg-primary text-on-primary shadow'
-                      : 'bg-surface-container-low text-secondary'
+                      ? 'bg-accent text-accent-ink border-accent'
+                      : 'bg-paper-2 text-ink-2 border-rule hover:text-ink'
                   }`}
                 >
                   {opt.label}
@@ -312,62 +318,64 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
             type="button"
             onClick={handleSavePreferences}
             disabled={savingPrefs}
-            className="w-full luminous-gradient text-white py-3.5 rounded-2xl font-bold text-sm min-h-[48px] disabled:opacity-50"
+            className="w-full bg-accent hover:bg-accent-hover text-accent-ink py-3 rounded-lg font-semibold text-sm min-h-[44px] disabled:opacity-55 transition-colors"
           >
-            {savingPrefs ? 'Saving Preferences...' : t('profile.savePrefs')}
+            {savingPrefs ? 'Saving Preferences…' : t('profile.savePrefs')}
           </button>
         </div>
 
         {/* Cover Pause / Resume Card */}
-        <div className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl shadow-sm border border-outline-variant/40 flex flex-col justify-between gap-6">
+        <div className="insparx-card p-6 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-headline font-bold text-xl text-on-surface">Weekly Cover Status</h3>
+              <h3 className="font-headline font-bold text-lg text-ink">Weekly Cover Status</h3>
               <span
-                className={`text-xs font-extrabold uppercase px-3 py-1 rounded-full ${
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-md ${
                   policy?.status === 'ACTIVE'
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    ? 'bg-success-soft text-success-ink'
                     : policy?.status === 'PAUSED'
-                    ? 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
-                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                    ? 'bg-paper-3 text-ink-2'
+                    : 'bg-warning-soft text-warning-ink'
                 }`}
               >
                 {policy?.status || 'ACTIVE'}
               </span>
             </div>
-            <p className="text-sm text-secondary leading-relaxed">
+            <p className="text-sm text-ink-2 leading-relaxed">
               Taking a week off delivery shifts? Pause your cover anytime. While paused,{' '}
-              <strong>no weekly premium is charged</strong> and manual or zero-touch claims are suspended.
+              <strong className="text-ink">no weekly premium is charged</strong> and manual or zero-touch claims are suspended.
             </p>
-            <div className="p-4 rounded-2xl bg-surface-container-low text-xs text-secondary space-y-1">
-              <p>
-                Coverage limit: <strong className="text-on-surface">₹{(policy?.coverageLimit || 35000).toLocaleString('en-IN')}</strong>
-              </p>
-              <p>
-                Weekly premium: <strong className="text-on-surface">₹{policy?.dynamicPremium || 45}/week</strong>
-              </p>
-            </div>
+            <dl className="p-4 rounded-lg bg-paper-2 border border-rule text-xs space-y-2 tabular-nums">
+              <div className="flex justify-between">
+                <dt className="text-ink-2">Coverage limit</dt>
+                <dd className="font-semibold text-ink">₹{(policy?.coverageLimit || 35000).toLocaleString('en-IN')}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-2">Weekly premium</dt>
+                <dd className="font-semibold text-ink">₹{policy?.dynamicPremium || 45}/week</dd>
+              </div>
+            </dl>
           </div>
 
           <button
             type="button"
             onClick={handleToggleCover}
             disabled={togglingCover}
-            className={`w-full py-3.5 rounded-2xl font-bold text-sm min-h-[48px] flex items-center justify-center gap-2 transition-colors ${
+            className={`w-full py-3 rounded-lg font-semibold text-sm min-h-[44px] flex items-center justify-center gap-2 transition-colors ${
               policy?.status === 'PAUSED'
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                : 'bg-amber-100 hover:bg-amber-200 text-amber-900 dark:bg-amber-950/70 dark:hover:bg-amber-900/70 dark:text-amber-200'
+                ? 'bg-success hover:bg-success-ink text-accent-ink'
+                : 'bg-warning-soft text-warning-ink border border-warning-rule'
             }`}
           >
             {policy?.status === 'PAUSED' ? (
               <>
-                <Icons.PlayCircle className="w-5 h-5" />
-                {togglingCover ? 'Resuming Cover...' : t('profile.resumeCover')}
+                <Icons.PlayCircle className="w-4 h-4" />
+                <span>{togglingCover ? 'Resuming Cover…' : t('profile.resumeCover')}</span>
               </>
             ) : (
               <>
-                <Icons.PauseCircle className="w-5 h-5" />
-                {togglingCover ? 'Pausing Cover...' : t('profile.pauseCover')}
+                <Icons.PauseCircle className="w-4 h-4" />
+                <span>{togglingCover ? 'Pausing Cover…' : t('profile.pauseCover')}</span>
               </>
             )}
           </button>
@@ -375,27 +383,28 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
       </div>
 
       {/* Behavioral & Activity Parameters */}
-      <div className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl shadow-sm border border-outline-variant/40 space-y-6">
+      <div className="insparx-card p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-headline font-bold text-xl text-on-surface">Behavioral & Activity Inputs</h3>
-            <p className="text-xs text-secondary mt-1">
-              Adjust your weekly driving & shift telemetry to update your risk tier and dynamic premium.
+            <h3 className="font-headline font-bold text-lg text-ink">Behavioral &amp; Activity Inputs</h3>
+            <p className="text-xs text-ink-2 mt-0.5">
+              Adjust your weekly driving and shift telemetry to update your risk tier and dynamic premium.
             </p>
           </div>
           <button
+            type="button"
             onClick={handleRecalculate}
             disabled={saving}
-            className="luminous-gradient text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 disabled:opacity-50 min-h-[44px]"
+            className="bg-accent hover:bg-accent-hover text-accent-ink px-4 py-2.5 rounded-lg font-semibold text-xs flex items-center gap-2 disabled:opacity-55 min-h-[42px] transition-colors self-start sm:self-auto"
           >
             {saving ? <Icons.Loader2 className="w-4 h-4 animate-spin" /> : <Icons.SlidersHorizontal className="w-4 h-4" />}
-            {saving ? 'Updating...' : 'Save & Recalculate Premium'}
+            <span>{saving ? 'Updating…' : 'Save & Recalculate Premium'}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 bg-surface-container-low rounded-2xl space-y-2">
-            <label className="text-[10px] font-bold text-secondary uppercase tracking-widest">
+          <div className="p-4 bg-paper-2 border border-rule rounded-lg space-y-2">
+            <label className="block text-xs font-semibold text-ink-2 tabular-nums">
               Safety Driving Score ({profile.behavioral?.safetyDrivingScore ?? 86}/100)
             </label>
             <input
@@ -409,11 +418,11 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
                   behavioral: { ...profile.behavioral, safetyDrivingScore: Number(e.target.value) },
                 })
               }
-              className="w-full accent-primary"
+              className="w-full accent-accent"
             />
           </div>
-          <div className="p-4 bg-surface-container-low rounded-2xl space-y-2">
-            <label className="text-[10px] font-bold text-secondary uppercase tracking-widest">
+          <div className="p-4 bg-paper-2 border border-rule rounded-lg space-y-2">
+            <label className="block text-xs font-semibold text-ink-2 tabular-nums">
               Night Shift Ratio ({profile.behavioral?.nightShiftRatio ?? 20}%)
             </label>
             <input
@@ -427,11 +436,11 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
                   behavioral: { ...profile.behavioral, nightShiftRatio: Number(e.target.value) },
                 })
               }
-              className="w-full accent-primary"
+              className="w-full accent-accent"
             />
           </div>
-          <div className="p-4 bg-surface-container-low rounded-2xl space-y-2">
-            <label className="text-[10px] font-bold text-secondary uppercase tracking-widest">
+          <div className="p-4 bg-paper-2 border border-rule rounded-lg space-y-2">
+            <label className="block text-xs font-semibold text-ink-2">
               Zone Risk Level
             </label>
             <select
@@ -442,7 +451,7 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
                   behavioral: { ...profile.behavioral, zoneRiskLevel: e.target.value },
                 })
               }
-              className="w-full bg-surface-container-lowest rounded-xl p-2.5 text-sm font-bold text-on-surface"
+              className="w-full insparx-input px-3 text-sm font-semibold bg-surface"
             >
               <option value="Low">Low</option>
               <option value="Moderate">Moderate</option>
@@ -452,63 +461,60 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
         </div>
 
         {message && (
-          <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs font-bold px-4 py-3 rounded-xl">
+          <div className="bg-success-soft border border-success-rule text-success-ink text-xs font-semibold px-4 py-3 rounded-lg">
             {message}
           </div>
         )}
       </div>
 
       {/* Nominee & Referral Program */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form
-          onSubmit={handleSaveNominee}
-          className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl shadow-sm border border-outline-variant/40 space-y-4"
-        >
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <form onSubmit={handleSaveNominee} className="insparx-card p-6 space-y-4">
           <div>
-            <h3 className="font-headline font-bold text-xl text-on-surface">Nominee Details</h3>
-            <p className="text-xs text-secondary mt-0.5">
-              Designated beneficiary for Personal Accident & Hospital Cash claims.
+            <h3 className="font-headline font-bold text-lg text-ink">Nominee Details</h3>
+            <p className="text-xs text-ink-2 mt-0.5">
+              Designated beneficiary for Personal Accident &amp; Hospital Cash claims.
             </p>
           </div>
           <div className="space-y-3">
             <div>
-              <label htmlFor="nominee-name" className="sr-only">
+              <label htmlFor="nominee-name" className="block text-xs font-semibold text-ink-2 mb-1">
                 Nominee Full Name
               </label>
               <input
                 id="nominee-name"
                 type="text"
-                placeholder="Nominee Full Name"
+                placeholder="Sunita Verma"
                 value={nominee.name}
                 onChange={(e) => setNominee({ ...nominee, name: e.target.value })}
-                className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold text-on-surface"
+                className="w-full insparx-input px-3.5 text-sm font-medium"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="nominee-relation" className="sr-only">
+                <label htmlFor="nominee-relation" className="block text-xs font-semibold text-ink-2 mb-1">
                   Relation
                 </label>
                 <input
                   id="nominee-relation"
                   type="text"
-                  placeholder="Relation (e.g. Spouse)"
+                  placeholder="Spouse"
                   value={nominee.relation}
                   onChange={(e) => setNominee({ ...nominee, relation: e.target.value })}
-                  className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold text-on-surface"
+                  className="w-full insparx-input px-3.5 text-sm font-medium"
                 />
               </div>
               <div>
-                <label htmlFor="nominee-phone" className="sr-only">
+                <label htmlFor="nominee-phone" className="block text-xs font-semibold text-ink-2 mb-1">
                   Nominee Phone
                 </label>
                 <input
                   id="nominee-phone"
                   type="tel"
-                  placeholder="10-digit Phone"
+                  placeholder="9876543210"
                   value={nominee.phone}
                   onChange={(e) => setNominee({ ...nominee, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                  className="w-full bg-surface-container-low rounded-xl p-3 text-sm font-semibold text-on-surface"
+                  className="w-full insparx-input px-3.5 text-sm font-medium tabular-nums"
                 />
               </div>
             </div>
@@ -516,54 +522,56 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
           <button
             type="submit"
             disabled={savingNominee}
-            className="w-full luminous-gradient text-white py-3 rounded-2xl font-bold text-sm min-h-[46px] disabled:opacity-50"
+            className="w-full bg-accent hover:bg-accent-hover text-accent-ink py-3 rounded-lg font-semibold text-sm min-h-[44px] disabled:opacity-55 transition-colors"
           >
-            {savingNominee ? 'Saving Nominee...' : 'Save Nominee Details'}
+            {savingNominee ? 'Saving Nominee…' : 'Save Nominee Details'}
           </button>
         </form>
 
-        <div className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl shadow-sm border border-outline-variant/40 space-y-4">
+        <div className="insparx-card p-6 space-y-4">
           <div className="flex items-start justify-between">
             <div>
-              <h3 className="font-headline font-bold text-xl text-on-surface">Referral Program</h3>
-              <p className="text-xs text-secondary mt-0.5">
-                Earn ₹50 in your Wallet for both you & your friend once their first premium is collected.
+              <h3 className="font-headline font-bold text-lg text-ink">Referral Program</h3>
+              <p className="text-xs text-ink-2 mt-0.5">
+                Earn ₹50 in your Wallet for both you and your friend once their first premium is collected.
               </p>
             </div>
-            <Icons.Gift className="w-6 h-6 text-primary shrink-0" />
+            <Icons.Gift className="w-5 h-5 text-accent-text shrink-0" />
           </div>
 
           {referrals && (
             <>
-              <div className="p-4 rounded-2xl bg-primary/5 border border-primary/15 space-y-2">
+              <div className="p-4 rounded-lg bg-paper-2 border border-rule space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-secondary uppercase">Your Code</span>
+                  <span className="text-xs font-medium text-ink-2">Your Code</span>
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard?.writeText(referrals.referralCode);
                       toast.success('Copied referral code');
                     }}
-                    className="font-mono font-extrabold text-sm text-primary flex items-center gap-1"
+                    className="font-mono font-bold text-sm text-accent-text flex items-center gap-1"
                   >
-                    {referrals.referralCode} <Icons.Copy className="w-3.5 h-3.5" />
+                    <span>{referrals.referralCode}</span>
+                    <Icons.Copy className="w-3.5 h-3.5" />
                   </button>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-secondary truncate">{referrals.shareLink}</span>
+                  <span className="text-ink-2 truncate">{referrals.shareLink}</span>
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard?.writeText(referrals.shareLink);
                       toast.success('Copied share link');
                     }}
-                    className="text-primary font-bold shrink-0 flex items-center gap-1"
+                    className="text-accent-text font-semibold shrink-0 flex items-center gap-1"
                   >
-                    <Icons.Share2 className="w-3.5 h-3.5" /> Copy Link
+                    <Icons.Share2 className="w-3.5 h-3.5" />
+                    <span>Copy Link</span>
                   </button>
                 </div>
-                <p className="text-[11px] font-semibold text-emerald-700">
-                  Referred: {referrals.referredCount} • Bonus Earned: ₹{referrals.totalBonusEarned}
+                <p className="text-xs font-semibold text-success-ink tabular-nums">
+                  Referred: {referrals.referredCount}, Bonus Earned: ₹{referrals.totalBonusEarned}
                 </p>
               </div>
 
@@ -575,18 +583,18 @@ export const Profile: React.FC<ProfileProps> = ({ onLogout }) => {
                   <input
                     id="referral-code-input"
                     type="text"
-                    placeholder="Have a friend's referral code?"
+                    placeholder="Have a friend’s referral code?"
                     value={referralInput}
                     onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
-                    className="flex-1 bg-surface-container-low rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-on-surface"
+                    className="flex-1 insparx-input px-3.5 text-sm font-mono font-semibold"
                   />
                   <button
                     type="button"
                     onClick={handleApplyReferral}
                     disabled={applyingReferral || !referralInput.trim()}
-                    className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold disabled:opacity-50"
+                    className="px-4 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-semibold disabled:opacity-55 transition-colors"
                   >
-                    {applyingReferral ? 'Applying...' : 'Apply'}
+                    {applyingReferral ? 'Applying…' : 'Apply'}
                   </button>
                 </div>
               )}
@@ -609,10 +617,10 @@ const ToggleRow = ({
   checked: boolean;
   onToggle: () => void;
 }) => (
-  <div className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-surface-container-low">
+  <div className="flex items-center justify-between gap-4 p-4">
     <div>
-      <p className="text-sm font-bold text-on-surface">{label}</p>
-      <p className="text-[11px] text-secondary">{desc}</p>
+      <p className="text-sm font-semibold text-ink">{label}</p>
+      <p className="text-xs text-ink-2">{desc}</p>
     </div>
     <button
       type="button"
@@ -620,33 +628,22 @@ const ToggleRow = ({
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}
-      className={`w-12 h-7 rounded-full transition-colors relative shrink-0 ${
-        checked ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-600'
+      className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${
+        checked ? 'bg-accent' : 'bg-rule-2'
       }`}
     >
       <span
-        className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all ${
-          checked ? 'left-6' : 'left-1'
+        className={`block w-4 h-4 rounded-full bg-surface transition-transform ${
+          checked ? 'translate-x-6' : 'translate-x-1'
         }`}
       />
     </button>
   </div>
 );
 
-const ProfileField = ({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: React.ReactElement<{ className?: string }>;
-}) => (
-  <div className="flex items-center gap-4 p-4 bg-surface-container-low rounded-2xl">
-    <div className="text-primary opacity-70">{React.cloneElement(icon, { className: 'w-5 h-5' })}</div>
-    <div>
-      <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">{label}</p>
-      <p className="font-bold text-on-surface">{value || 'Not set'}</p>
-    </div>
+const ProfileField = ({ label, value }: { label: string; value: string }) => (
+  <div className="p-3.5">
+    <dt className="text-xs font-medium text-ink-2">{label}</dt>
+    <dd className="font-semibold text-sm text-ink mt-0.5 tabular-nums">{value || 'Not set'}</dd>
   </div>
 );

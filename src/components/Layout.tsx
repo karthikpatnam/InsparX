@@ -48,69 +48,77 @@ export const Layout: React.FC<LayoutProps> = ({
   labels = DEFAULT_LABELS,
 }) => {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-on-surface">
-      {/* Top Bar */}
-      <header className="fixed top-0 w-full z-50 glass-effect shadow-[0_8px_24px_rgba(25,27,35,0.06)] flex justify-between items-center px-4 md:px-8 h-16">
-        <NavLink to="/" className="flex items-center gap-3 min-h-[44px]">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <Icons.Shield className="text-primary w-6 h-6 fill-primary/20" />
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      {/* Top Bar: solid paper surface + 1px bottom hairline */}
+      <header className="sticky top-0 w-full z-40 bg-surface border-b border-rule">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 flex justify-between items-center gap-4">
+          <div className="flex items-center gap-6 min-w-0">
+            <NavLink to="/" aria-label="InsparX home" className="flex items-center gap-2.5 min-h-[44px] shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shrink-0">
+                <Icons.Shield className="text-accent-ink w-4 h-4" />
+              </div>
+              <span className="text-lg font-bold text-ink font-headline tracking-tight">InsparX</span>
+            </NavLink>
+
+            {/* Primary Worker Navigation */}
+            {showNav && (
+              <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
+                <DesktopNavItem to="/" end icon={<Icons.Home />} label={labels.home} />
+                <DesktopNavItem to="/monitoring" icon={<Icons.Radar />} label={labels.monitoring} />
+                <DesktopNavItem to="/claims" icon={<Icons.FileText />} label={labels.claims} />
+                <DesktopNavItem to="/wallet" icon={<Icons.Wallet />} label={labels.wallet || 'Wallet'} />
+                <DesktopNavItem to="/profile" icon={<Icons.User />} label={labels.profile} />
+              </nav>
+            )}
           </div>
-          <span className="text-xl font-extrabold text-primary font-headline tracking-tight hidden sm:block">
-            InsparX
-          </span>
-        </NavLink>
 
-        {/* Desktop Nav */}
-        {showNav && (
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 lg:gap-2">
-            <DesktopNavItem to="/" end icon={<Icons.Home />} label={labels.home} />
-            <DesktopNavItem to="/monitoring" icon={<Icons.Radar />} label={labels.monitoring} />
-            <DesktopNavItem to="/claims" icon={<Icons.FileText />} label={labels.claims} />
-            <DesktopNavItem to="/wallet" icon={<Icons.Wallet />} label={labels.wallet || 'Wallet'} />
-            <DesktopNavItem to="/profile" icon={<Icons.User />} label={labels.profile} />
-            <DesktopNavItem to="/triggers" icon={<Icons.Globe />} label={labels.triggers || 'Triggers'} />
-            {(isPartner || isAdmin) && (
-              <DesktopNavItem to="/partner" icon={<Icons.Building2 />} label={labels.partner || 'Partner'} />
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Secondary Workspace Links */}
+            {showNav && (
+              <nav aria-label="Secondary navigation" className="flex items-center gap-1 mr-1 pr-2 border-r border-rule">
+                <SecondaryNavItem to="/triggers" label={labels.triggers || 'Triggers'} className="hidden lg:inline-flex" />
+                {(isPartner || isAdmin) && (
+                  <SecondaryNavItem to="/partner" label={labels.partner || 'Partner'} />
+                )}
+                {isAdmin && <SecondaryNavItem to="/admin" label={labels.admin} />}
+              </nav>
             )}
-            {isAdmin && (
-              <DesktopNavItem to="/admin" icon={<Icons.ShieldCheck />} label={labels.admin} />
-            )}
-          </nav>
-        )}
 
-        <div className="flex items-center gap-1.5">
-          {onToggleDarkMode && (
-            <button
-              type="button"
-              onClick={onToggleDarkMode}
-              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={darkMode ? 'Light mode' : 'Dark mode'}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-secondary hover:bg-primary/10 hover:text-primary rounded-full transition-all active:scale-95"
-            >
-              {darkMode ? <Icons.Sun className="w-5 h-5" /> : <Icons.Moon className="w-5 h-5" />}
-            </button>
-          )}
-          <NotificationBell />
-          {onLogout && (
-            <button
-              type="button"
-              onClick={onLogout}
-              aria-label={labels.logout}
-              title={labels.logout}
-              className="hidden md:flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 text-xs font-bold text-secondary hover:text-error hover:bg-error-container/40 rounded-full transition-all"
-            >
-              <Icons.LogOut className="w-4 h-4" />
-              <span>{labels.logout}</span>
-            </button>
-          )}
+            {onToggleDarkMode && (
+              <button
+                type="button"
+                onClick={onToggleDarkMode}
+                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={darkMode ? 'Light mode' : 'Dark mode'}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-ink-2 hover:bg-paper-2 hover:text-ink rounded-lg transition-colors"
+              >
+                {darkMode ? <Icons.Sun className="w-4 h-4" /> : <Icons.Moon className="w-4 h-4" />}
+              </button>
+            )}
+
+            <NotificationBell />
+
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                aria-label={labels.logout}
+                title={labels.logout}
+                className="hidden md:inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-sm font-medium text-ink-2 hover:text-error-ink hover:bg-error-soft rounded-lg transition-colors whitespace-nowrap"
+              >
+                <Icons.LogOut className="w-4 h-4" />
+                <span>{labels.logout}</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main
         className={`flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 ${
-          showNav ? 'pb-28 md:pb-12' : 'pb-12'
-        } pt-22`}
+          showNav ? 'pb-24 md:pb-12' : 'pb-12'
+        } pt-6 md:pt-8`}
       >
         {children}
       </main>
@@ -119,17 +127,13 @@ export const Layout: React.FC<LayoutProps> = ({
       {showNav && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden fixed bottom-0 left-0 w-full glass-effect shadow-[0_-8px_24px_rgba(25,27,35,0.08)] rounded-t-3xl flex justify-around items-center px-2 pt-2 pb-4 z-50"
+          className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-rule flex justify-around items-center px-2 py-1.5 z-40"
         >
           <NavItem to="/" end icon={<Icons.Home />} label={labels.home} />
           <NavItem to="/monitoring" icon={<Icons.Radar />} label={labels.monitoring} />
           <NavItem to="/claims" icon={<Icons.FileText />} label={labels.claims} />
           <NavItem to="/wallet" icon={<Icons.Wallet />} label={labels.wallet || 'Wallet'} />
           <NavItem to="/profile" icon={<Icons.User />} label={labels.profile} />
-          {isPartner && !isAdmin && (
-            <NavItem to="/partner" icon={<Icons.Building2 />} label={labels.partner || 'Partner'} />
-          )}
-          {isAdmin && <NavItem to="/admin" icon={<Icons.ShieldCheck />} label={labels.admin} />}
         </nav>
       )}
       {showNav && <AssistantDrawer />}
@@ -152,13 +156,38 @@ const DesktopNavItem = ({
     to={to}
     end={end}
     className={({ isActive }) =>
-      `flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full transition-all active:scale-95 ${
-        isActive ? 'bg-primary text-on-primary shadow-md' : 'text-secondary hover:bg-primary/5 hover:text-primary'
+      `flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+        isActive
+          ? 'bg-accent-soft text-accent-text'
+          : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
       }`
     }
   >
-    {React.cloneElement(icon, { className: 'w-5 h-5' })}
-    <span className="text-sm font-bold font-headline">{label}</span>
+    {React.cloneElement(icon, { className: 'w-4 h-4 shrink-0' })}
+    <span>{label}</span>
+  </NavLink>
+);
+
+const SecondaryNavItem = ({
+  to,
+  label,
+  className = '',
+}: {
+  to: string;
+  label: string;
+  className?: string;
+}) => (
+  <NavLink
+    to={to}
+    className={({ isActive }) =>
+      `inline-flex items-center min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+        isActive
+          ? 'bg-accent-soft text-accent-text'
+          : 'text-ink-2 hover:bg-paper-2 hover:text-ink'
+      } ${className}`
+    }
+  >
+    {label}
   </NavLink>
 );
 
@@ -177,16 +206,12 @@ const NavItem = ({
     to={to}
     end={end}
     className={({ isActive }) =>
-      `flex flex-col items-center justify-center min-w-[58px] min-h-[48px] px-2 py-1.5 rounded-2xl transition-all active:scale-90 duration-150 ${
-        isActive ? 'bg-primary/12 text-primary' : 'text-secondary'
+      `flex flex-col items-center justify-center min-w-[56px] min-h-[48px] px-2 py-1 rounded-lg transition-colors ${
+        isActive ? 'text-accent-text bg-accent-soft' : 'text-ink-2 hover:text-ink'
       }`
     }
   >
-    {({ isActive }) => (
-      <>
-        {React.cloneElement(icon, { className: `w-5 h-5 mb-0.5 ${isActive ? 'fill-primary/20' : ''}` })}
-        <span className="text-[10px] font-bold tracking-wide uppercase">{label}</span>
-      </>
-    )}
+    {React.cloneElement(icon, { className: 'w-4 h-4 mb-0.5 shrink-0' })}
+    <span className="text-xs font-medium whitespace-nowrap">{label}</span>
   </NavLink>
 );

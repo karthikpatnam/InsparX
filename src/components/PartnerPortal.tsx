@@ -48,7 +48,7 @@ export const PartnerPortal: React.FC = () => {
       const res = await api.enrollPartnerCsv(csvText);
       setLastBatch(res);
       toast.success(
-        `Enrolled ${res.enrolledCount} rider(s) & paid ₹${res.totalPremiumPaid} aggregate premium`
+        `Enrolled ${res.enrolledCount} rider(s) and paid ₹${res.totalPremiumPaid} aggregate premium`
       );
       await loadOverview();
     } catch (err) {
@@ -61,55 +61,54 @@ export const PartnerPortal: React.FC = () => {
   if (loading) return <CardsSkeleton count={3} />;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-2">
-            <Icons.Building2 className="w-3.5 h-3.5" />
-            Fleet & Dark-Store Partner Portal
-          </div>
-          <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-on-surface tracking-tight">
+          <p className="text-xs font-semibold text-accent-text mb-1">Fleet &amp; Dark-Store Partner Portal</p>
+          <h1 className="font-headline font-bold text-2xl md:text-3xl text-ink tracking-tight">
             Partner Fleet Coverage
           </h1>
-          <p className="text-secondary text-sm md:text-base mt-1">
-            Enroll riders in bulk from CSV, fund weekly premiums, and monitor aggregate coverage & payouts (privacy-protected).
+          <p className="text-ink-2 text-sm md:text-base mt-1">
+            Enroll riders in bulk from CSV, fund weekly premiums, and monitor aggregate coverage and payouts (privacy-protected).
           </p>
         </div>
         <button
+          type="button"
           onClick={loadOverview}
-          className="min-h-[42px] px-4 py-2 rounded-xl bg-surface-container-low text-xs font-bold flex items-center gap-1.5 self-start md:self-auto"
+          className="min-h-[42px] px-4 py-2 rounded-lg border border-rule bg-surface hover:bg-paper-2 text-xs font-semibold flex items-center gap-1.5 self-start md:self-auto transition-colors"
         >
-          <Icons.RefreshCw className="w-4 h-4 text-primary" /> Refresh
+          <Icons.RefreshCw className="w-4 h-4 text-accent-text" />
+          <span>Refresh</span>
         </button>
       </section>
 
       {overview && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/40">
-            <p className="text-xs font-bold text-secondary uppercase">Enrolled Riders</p>
-            <p className="font-headline font-extrabold text-3xl text-on-surface mt-1">{overview.totalRiders}</p>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 border border-rule rounded-xl overflow-hidden bg-surface divide-y lg:divide-y-0 lg:divide-x divide-rule">
+          <div className="p-5">
+            <p className="text-xs font-medium text-ink-2">Enrolled Riders</p>
+            <p className="font-headline font-bold text-2xl md:text-3xl text-ink mt-1 tabular-nums">{overview.totalRiders}</p>
+            <p className="text-xs text-success-ink font-medium mt-1 tabular-nums">
               {overview.activeCoverageCount} Active Policies
             </p>
           </div>
-          <div className="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/40">
-            <p className="text-xs font-bold text-secondary uppercase">Aggregate Coverage</p>
-            <p className="font-headline font-extrabold text-2xl text-primary mt-1">
+          <div className="p-5">
+            <p className="text-xs font-medium text-ink-2">Aggregate Coverage</p>
+            <p className="font-headline font-bold text-2xl text-accent-text mt-1 tabular-nums">
               ₹{Number(overview.totalCoverageLimit || 0).toLocaleString('en-IN')}
             </p>
           </div>
-          <div className="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/40">
-            <p className="text-xs font-bold text-secondary uppercase">Premiums Paid</p>
-            <p className="font-headline font-extrabold text-2xl text-on-surface mt-1">
+          <div className="p-5">
+            <p className="text-xs font-medium text-ink-2">Premiums Paid</p>
+            <p className="font-headline font-bold text-2xl text-ink mt-1 tabular-nums">
               ₹{Number(overview.totalPremiumPaidByPartner || 0).toLocaleString('en-IN')}
             </p>
           </div>
-          <div className="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/40">
-            <p className="text-xs font-bold text-secondary uppercase">Fleet Payouts</p>
-            <p className="font-headline font-extrabold text-2xl text-emerald-600 mt-1">
+          <div className="p-5">
+            <p className="text-xs font-medium text-ink-2">Fleet Payouts</p>
+            <p className="font-headline font-bold text-2xl text-success-ink mt-1 tabular-nums">
               ₹{Number(overview.totalPayoutsDisbursed || 0).toLocaleString('en-IN')}
             </p>
-            <p className="text-[11px] text-secondary mt-0.5">
+            <p className="text-xs text-ink-2 mt-1 tabular-nums">
               {overview.aggregatePaidClaimsCount} settled of {overview.aggregateClaimsCount} claims
             </p>
           </div>
@@ -117,17 +116,17 @@ export const PartnerPortal: React.FC = () => {
       )}
 
       {/* Bulk CSV Enrollment */}
-      <section className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl border border-outline-variant/40 space-y-4">
+      <section className="insparx-card p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-headline font-bold text-xl text-on-surface">Bulk CSV Rider Enrollment</h2>
-            <p className="text-xs text-secondary">
+            <h2 className="font-headline font-bold text-lg text-ink">Bulk CSV Rider Enrollment</h2>
+            <p className="text-xs text-ink-2">
               Columns: name, phone, email, city, platform, tier, dailyEarnings
             </p>
           </div>
-          <label className="cursor-pointer min-h-[40px] px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-xs font-bold flex items-center gap-2">
-            <Icons.Upload className="w-4 h-4 text-primary" />
-            Upload .csv File
+          <label className="cursor-pointer min-h-[40px] px-4 py-2 rounded-lg border border-rule bg-paper-2 hover:bg-paper-3 text-xs font-semibold flex items-center gap-2 transition-colors self-start sm:self-auto">
+            <Icons.Upload className="w-4 h-4 text-accent-text" />
+            <span>Upload .csv File</span>
             <input type="file" accept=".csv,text/csv" onChange={handleFileUpload} className="hidden" />
           </label>
         </div>
@@ -137,14 +136,14 @@ export const PartnerPortal: React.FC = () => {
           value={csvText}
           onChange={(e) => setCsvText(e.target.value)}
           aria-label="Partner rider CSV input"
-          className="w-full bg-surface-container-low rounded-2xl p-4 font-mono text-xs text-on-surface border border-outline-variant/40"
+          className="w-full bg-paper-2 rounded-lg p-4 font-mono text-xs text-ink border border-rule-2"
         />
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setCsvText(SAMPLE_CSV)}
-            className="text-xs font-bold text-primary hover:underline"
+            className="text-xs font-semibold text-accent-text hover:underline"
           >
             Load Sample CSV
           </button>
@@ -152,32 +151,32 @@ export const PartnerPortal: React.FC = () => {
             type="button"
             onClick={handleEnroll}
             disabled={enrolling}
-            className="min-h-[44px] px-6 py-2.5 rounded-xl luminous-gradient text-white font-bold text-xs shadow-md disabled:opacity-50"
+            className="min-h-[44px] px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-xs disabled:opacity-55 transition-colors"
           >
-            {enrolling ? 'Enrolling & Paying Premiums...' : 'Enroll Riders & Pay Premiums'}
+            {enrolling ? 'Enrolling & Paying Premiums…' : 'Enroll Riders & Pay Premiums'}
           </button>
         </div>
 
         {lastBatch && (
-          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200">
-            Enrolled <strong>{lastBatch.enrolledCount}</strong> riders • Total Premium Paid:{' '}
+          <div className="p-4 rounded-lg bg-success-soft border border-success-rule text-xs text-success-ink tabular-nums">
+            Enrolled <strong>{lastBatch.enrolledCount}</strong> riders. Total Premium Paid:{' '}
             <strong>₹{lastBatch.totalPremiumPaid}</strong>
           </div>
         )}
       </section>
 
-      {/* Aggregate City Breakdown (No Personal Claim Details) */}
+      {/* Aggregate City Breakdown */}
       {overview?.cityBreakdown?.length > 0 && (
-        <section className="bg-surface-container-lowest p-6 rounded-3xl border border-outline-variant/40 space-y-3">
-          <h2 className="font-headline font-bold text-lg text-on-surface">Aggregate Coverage by City</h2>
+        <section className="insparx-card p-6 space-y-4">
+          <h2 className="font-headline font-bold text-lg text-ink">Aggregate Coverage by City</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {overview.cityBreakdown.map((c: any) => (
-              <div key={c.city} className="p-4 rounded-2xl bg-surface-container-low space-y-1">
-                <p className="font-headline font-bold text-sm text-on-surface">{c.city}</p>
-                <p className="text-xs text-secondary">
-                  {c.riders} rider(s) • {c.activePolicies} active cover
+              <div key={c.city} className="p-4 rounded-lg bg-paper-2 border border-rule space-y-1 tabular-nums">
+                <p className="font-headline font-bold text-sm text-ink">{c.city}</p>
+                <p className="text-xs text-ink-2">
+                  {c.riders} rider(s), {c.activePolicies} active cover
                 </p>
-                <p className="text-xs font-bold text-emerald-700">
+                <p className="text-xs font-semibold text-success-ink">
                   Aggregate Payouts: ₹{Number(c.payoutsDisbursed || 0).toLocaleString('en-IN')}
                 </p>
               </div>

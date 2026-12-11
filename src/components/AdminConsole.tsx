@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Icons } from './Icons';
 import { CardsSkeleton } from './Skeletons';
+import { SegmentedTabs } from './MotionPrimitives';
 import { api } from '../services/api';
 
 const AdminCharts = lazy(() => import('./AdminCharts'));
@@ -128,7 +129,7 @@ export const AdminConsole: React.FC = () => {
         !currentlyFrozen,
         !currentlyFrozen ? 'Frozen from Risk & Fraud tab' : 'Unfrozen after review'
       );
-      toast.success(!currentlyFrozen ? 'Payouts frozen & logged to audit log' : 'Payouts restored');
+      toast.success(!currentlyFrozen ? 'Payouts frozen and logged to audit log' : 'Payouts restored');
       await loadAll();
     } catch (err) {
       toast.error((err as Error).message || 'Failed to update payout freeze');
@@ -169,10 +170,14 @@ export const AdminConsole: React.FC = () => {
   if (loading) return <CardsSkeleton count={4} />;
   if (error && !data) {
     return (
-      <div className="p-8 text-center space-y-4 bg-surface-container-lowest rounded-3xl border border-error/20">
+      <div className="p-8 text-center space-y-4 insparx-card border-error-rule">
         <Icons.AlertTriangle className="w-8 h-8 text-error mx-auto" />
-        <p className="text-error font-bold">{error}</p>
-        <button onClick={loadAll} className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold min-h-[44px]">
+        <p className="text-error-ink font-semibold">{error}</p>
+        <button
+          type="button"
+          onClick={loadAll}
+          className="px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-sm font-semibold min-h-[44px] transition-colors"
+        >
           Retry
         </button>
       </div>
@@ -194,67 +199,70 @@ export const AdminConsole: React.FC = () => {
   const orderedClaims = [...reviewQueue, ...otherClaims];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 insparx-stagger">
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#081633] text-white text-[11px] font-bold mb-3">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-navy text-brand-navy-ink text-xs font-semibold mb-2">
             <Icons.ShieldCheck className="w-3.5 h-3.5" />
             Admin Operations Console ({data.databaseMode})
-          </div>
-          <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-on-surface tracking-tight">
-            Platform Risk & Claims Control
+          </span>
+          <h1 className="font-headline font-bold text-2xl md:text-3xl text-ink tracking-tight">
+            Platform Risk &amp; Claims Control
           </h1>
-          <p className="text-secondary text-sm md:text-base mt-1">
+          <p className="text-ink-2 text-sm md:text-base mt-1">
             Audit telemetry, simulate parametric weather triggers, moderate claims, and export ledgers.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={handleRunSweep}
             disabled={sweepRunning}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-primary text-on-primary font-bold text-xs flex items-center gap-2 disabled:opacity-50"
+            className="min-h-[42px] px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-xs flex items-center gap-2 disabled:opacity-55 transition-colors whitespace-nowrap"
           >
             <Icons.Zap className="w-4 h-4" />
-            {sweepRunning ? 'Sweeping...' : 'Run sweep now'}
+            <span>{sweepRunning ? 'Sweeping…' : 'Run sweep now'}</span>
           </button>
           <button
+            type="button"
             onClick={handleDownloadCsv}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high font-bold text-xs text-on-surface flex items-center gap-2"
+            className="min-h-[42px] px-4 py-2 rounded-lg border border-rule bg-surface hover:bg-paper-2 font-semibold text-xs text-ink flex items-center gap-2 transition-colors whitespace-nowrap"
           >
-            <Icons.Download className="w-4 h-4 text-primary" />
-            Download CSV
+            <Icons.Download className="w-4 h-4 text-accent-text" />
+            <span>Download CSV</span>
           </button>
           <button
+            type="button"
             onClick={loadAll}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high font-bold text-xs text-on-surface flex items-center gap-2"
+            className="min-h-[42px] px-4 py-2 rounded-lg border border-rule bg-surface hover:bg-paper-2 font-semibold text-xs text-ink flex items-center gap-2 transition-colors whitespace-nowrap"
           >
-            <Icons.RefreshCw className="w-4 h-4 text-primary" />
-            Refresh
+            <Icons.RefreshCw className="w-4 h-4 text-accent-text" />
+            <span>Refresh</span>
           </button>
         </div>
       </section>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard label="Registered Workers" value={String(data.totalUsers)} icon={<Icons.User />} tone="primary" />
         <KpiCard
           label="Active Policies"
           value={String(data.activePoliciesCount)}
           icon={<Icons.ShieldCheck />}
-          tone="emerald"
+          tone="success"
         />
         <KpiCard
           label="Review Queue / Pending"
           value={`${data.reviewQueueCount ?? 0} / ${data.pendingClaimsCount}`}
           icon={<Icons.Clock />}
-          tone="amber"
+          tone="warning"
         />
         <KpiCard
           label="Total Disbursed"
           value={`₹${Number(data.totalPaidOut || 0).toLocaleString('en-IN')}`}
           icon={<Icons.IndianRupee />}
-          tone="cobalt"
+          tone="navy"
         />
         {analytics && (
           <>
@@ -268,19 +276,19 @@ export const AdminConsole: React.FC = () => {
               label="30d Loss Ratio"
               value={`${analytics.lossRatio30d ?? 0}%`}
               icon={<Icons.Radar />}
-              tone="amber"
+              tone="warning"
             />
             <KpiCard
               label="Zero-Touch Share"
               value={`${analytics.zeroTouchShare ?? 0}%`}
               icon={<Icons.Zap />}
-              tone="emerald"
+              tone="success"
             />
             <KpiCard
               label="Live SSE Clients"
               value={String(data.liveConnections ?? 0)}
               icon={<Icons.Bell />}
-              tone="cobalt"
+              tone="navy"
             />
             {analytics.ledgerMetrics && (
               <>
@@ -294,7 +302,7 @@ export const AdminConsole: React.FC = () => {
                   label="Ledger Payouts / Loss"
                   value={`₹${Number(analytics.ledgerMetrics.payoutsDisbursed || 0).toLocaleString('en-IN')} (${analytics.ledgerMetrics.lossRatioPct}%)`}
                   icon={<Icons.TrendingUp />}
-                  tone="emerald"
+                  tone="success"
                 />
               </>
             )}
@@ -303,71 +311,64 @@ export const AdminConsole: React.FC = () => {
       </div>
 
       {/* Console Sub-Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 bg-surface-container-low p-1.5 rounded-2xl w-fit">
-        {(
-          [
-            { id: 'operations', label: 'Operations & Claims' },
-            { id: 'fraud', label: `Risk & Fraud (${fraudUsers.filter((u) => u.fraudScore >= 70).length} high)` },
-            { id: 'rules', label: `Trigger Rules (v${ruleVersions[0]?.version ?? 1})` },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
-              activeTab === tab.id ? 'bg-surface-container-lowest text-primary shadow-sm' : 'text-secondary'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        layoutId="admin-console-tab"
+        ariaLabel="Admin console sections"
+        value={activeTab}
+        onChange={setActiveTab}
+        options={[
+          { id: 'operations', label: 'Operations & Claims' },
+          { id: 'fraud', label: `Risk & Fraud (${fraudUsers.filter((u) => u.fraudScore >= 70).length} high)` },
+          { id: 'rules', label: `Trigger Rules (v${ruleVersions[0]?.version ?? 1})` },
+        ]}
+      />
 
       {activeTab === 'fraud' && (
-        <section className="bg-surface-container-lowest p-6 rounded-3xl border border-outline-variant/40 space-y-4">
+        <section className="insparx-card p-6 space-y-4">
           <div>
-            <h2 className="font-headline font-bold text-xl text-on-surface">Risk & Fraud Anomaly Ranking</h2>
-            <p className="text-xs text-secondary">
+            <h2 className="font-headline font-bold text-lg text-ink">Risk &amp; Fraud Anomaly Ranking</h2>
+            <p className="text-xs text-ink-2 mt-0.5">
               Users ranked by claim velocity, dry-day mismatches, duplicate photo pHashes, shared devices/IPs, early payouts, and repeated rejections. Scores ≥ 70 force human review.
             </p>
           </div>
-          <div className="space-y-3">
+          <div className="divide-y divide-rule border border-rule rounded-lg bg-paper-2">
             {fraudUsers.map((u) => (
               <div
                 key={u.userId}
-                className="p-4 rounded-2xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-headline font-bold text-on-surface">{u.name}</span>
-                    <span className="text-xs text-secondary">{u.email || u.phone} • {u.city}</span>
+                    <span className="font-headline font-bold text-ink">{u.name}</span>
+                    <span className="text-xs text-ink-2">
+                      {u.email || u.phone}, {u.city}
+                    </span>
                     <span
-                      className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-md tabular-nums ${
                         u.fraudScore >= 70
-                          ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                          ? 'bg-error-soft text-error-ink'
                           : u.fraudScore >= 40
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          ? 'bg-warning-soft text-warning-ink'
+                          : 'bg-success-soft text-success-ink'
                       }`}
                     >
                       Fraud Score: {u.fraudScore}/100
                     </span>
                     {u.payoutsFrozen && (
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-red-600 text-white">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-error text-accent-ink">
                         Payouts Frozen
                       </span>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {(u.signals || []).length === 0 ? (
-                      <span className="text-[11px] text-secondary">No anomaly signals detected</span>
+                      <span className="text-xs text-ink-2">No anomaly signals detected</span>
                     ) : (
                       u.signals.map((s: any) => (
                         <span
                           key={s.code}
                           title={s.detail}
-                          className="text-[10px] font-bold px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant/50 text-on-surface"
+                          className="text-xs font-medium px-2 py-0.5 rounded bg-surface border border-rule text-ink tabular-nums"
                         >
                           {s.label} (+{s.weight})
                         </span>
@@ -378,10 +379,10 @@ export const AdminConsole: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleToggleFreeze(u.userId, u.payoutsFrozen)}
-                  className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold shrink-0 ${
+                  className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold shrink-0 transition-colors ${
                     u.payoutsFrozen
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-red-600 text-white hover:bg-red-700'
+                      ? 'bg-success hover:bg-success-ink text-accent-ink'
+                      : 'bg-error hover:bg-error-ink text-accent-ink'
                   }`}
                 >
                   {u.payoutsFrozen ? 'Unfreeze Payouts' : 'Freeze Payouts'}
@@ -393,13 +394,13 @@ export const AdminConsole: React.FC = () => {
       )}
 
       {activeTab === 'rules' && (
-        <section className="bg-surface-container-lowest p-6 rounded-3xl border border-outline-variant/40 space-y-5">
+        <section className="insparx-card p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-headline font-bold text-xl text-on-surface">
+              <h2 className="font-headline font-bold text-lg text-ink">
                 Versioned Parametric Trigger Rules
               </h2>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-ink-2 mt-0.5">
                 Changes apply only to triggers evaluated after publishing; past claims retain their original snapshots.
               </p>
             </div>
@@ -407,7 +408,7 @@ export const AdminConsole: React.FC = () => {
               type="button"
               onClick={handleDryRunRules}
               disabled={busyRuleAction}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-xs font-bold text-primary"
+              className="min-h-[40px] px-4 py-2 rounded-lg border border-rule bg-paper-2 hover:bg-paper-3 text-xs font-semibold text-accent-text transition-colors"
             >
               Dry Run (Last 7 Days)
             </button>
@@ -415,14 +416,14 @@ export const AdminConsole: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {draftRules.map((rule, idx) => (
-              <div key={rule.id} className="p-4 rounded-2xl bg-surface-container-low space-y-3">
+              <div key={rule.id} className="p-4 rounded-lg bg-paper-2 border border-rule space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-headline font-bold text-sm text-on-surface">{rule.name}</span>
-                  <span className="text-[10px] font-bold text-primary uppercase">{rule.id}</span>
+                  <span className="font-headline font-bold text-sm text-ink">{rule.name}</span>
+                  <span className="text-xs font-mono font-semibold text-accent-text">{rule.id}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="text-[10px] font-bold text-secondary uppercase">
+                    <label className="block text-xs font-medium text-ink-2 mb-1">
                       Threshold ({rule.unit})
                     </label>
                     <input
@@ -434,11 +435,11 @@ export const AdminConsole: React.FC = () => {
                         next[idx] = { ...next[idx], baseThreshold: Number(e.target.value) };
                         setDraftRules(next);
                       }}
-                      className="w-full mt-1 bg-surface-container-lowest rounded-xl p-2 font-bold"
+                      className="w-full insparx-input bg-surface px-2.5 text-sm font-semibold tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-secondary uppercase">Lost Hours</label>
+                    <label className="block text-xs font-medium text-ink-2 mb-1">Lost Hours</label>
                     <input
                       type="number"
                       step="0.5"
@@ -448,11 +449,11 @@ export const AdminConsole: React.FC = () => {
                         next[idx] = { ...next[idx], baseLostHours: Number(e.target.value) };
                         setDraftRules(next);
                       }}
-                      className="w-full mt-1 bg-surface-container-lowest rounded-xl p-2 font-bold"
+                      className="w-full insparx-input bg-surface px-2.5 text-sm font-semibold tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-secondary uppercase">IST Start Hr (0-23)</label>
+                    <label className="block text-xs font-medium text-ink-2 mb-1">IST Start Hr (0–23)</label>
                     <input
                       type="number"
                       min={0}
@@ -463,11 +464,11 @@ export const AdminConsole: React.FC = () => {
                         next[idx] = { ...next[idx], activeHoursStart: Number(e.target.value) };
                         setDraftRules(next);
                       }}
-                      className="w-full mt-1 bg-surface-container-lowest rounded-xl p-2 font-bold"
+                      className="w-full insparx-input bg-surface px-2.5 text-sm font-semibold tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-secondary uppercase">Min Tier</label>
+                    <label className="block text-xs font-medium text-ink-2 mb-1">Min Tier</label>
                     <select
                       value={rule.minimumTier}
                       onChange={(e) => {
@@ -475,7 +476,7 @@ export const AdminConsole: React.FC = () => {
                         next[idx] = { ...next[idx], minimumTier: e.target.value };
                         setDraftRules(next);
                       }}
-                      className="w-full mt-1 bg-surface-container-lowest rounded-xl p-2 font-bold"
+                      className="w-full insparx-input bg-surface px-2.5 text-sm font-semibold"
                     >
                       <option value="Essential">Essential</option>
                       <option value="Shield Plus">Shield Plus</option>
@@ -488,9 +489,9 @@ export const AdminConsole: React.FC = () => {
           </div>
 
           {dryRunResult && (
-            <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs text-blue-950 dark:text-blue-200 space-y-1">
-              <p className="font-bold">
-                Dry Run Projection (Last 7 Days): {dryRunResult.simulatedWorkersPaid} worker(s) would be paid · Total ₹{dryRunResult.simulatedPayoutTotal}
+            <div className="p-4 rounded-lg bg-info-soft border border-info-rule text-xs text-info-ink tabular-nums">
+              <p className="font-semibold">
+                Dry Run Projection (Last 7 Days): {dryRunResult.simulatedWorkersPaid} worker(s) would be paid, Total ₹{dryRunResult.simulatedPayoutTotal}
               </p>
             </div>
           )}
@@ -500,14 +501,14 @@ export const AdminConsole: React.FC = () => {
               type="text"
               value={ruleReason}
               onChange={(e) => setRuleReason(e.target.value)}
-              placeholder="Reason for rule change (required for audit trail)..."
-              className="flex-1 bg-surface-container-low rounded-xl px-4 py-3 text-xs font-semibold"
+              placeholder="Reason for rule change (required for audit trail)…"
+              className="flex-1 insparx-input px-3.5 text-sm"
             />
             <button
               type="button"
               onClick={handlePublishRules}
               disabled={busyRuleAction}
-              className="min-h-[44px] px-6 py-2.5 rounded-xl luminous-gradient text-white text-xs font-bold disabled:opacity-50"
+              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-semibold disabled:opacity-55 transition-colors whitespace-nowrap"
             >
               Publish New Version
             </button>
@@ -515,17 +516,19 @@ export const AdminConsole: React.FC = () => {
 
           {ruleVersions.length > 0 && (
             <div className="pt-2 space-y-2">
-              <p className="text-xs font-bold text-secondary uppercase">Rule Version History</p>
-              {ruleVersions.slice(0, 5).map((v) => (
-                <div key={v.id} className="p-3 rounded-xl bg-surface-container-low flex justify-between text-xs">
-                  <div>
-                    <span className="font-bold text-primary">v{v.version}</span> • {v.reason}
+              <p className="text-xs font-semibold text-ink-2">Rule Version History</p>
+              <div className="divide-y divide-rule border border-rule rounded-lg bg-paper-2">
+                {ruleVersions.slice(0, 5).map((v) => (
+                  <div key={v.id} className="p-3 flex justify-between text-xs tabular-nums">
+                    <div>
+                      <span className="font-bold text-accent-text">v{v.version}</span>: {v.reason}
+                    </div>
+                    <span className="text-ink-2">
+                      {v.createdByEmail || v.createdBy}, {new Date(v.createdAt).toLocaleString('en-IN')}
+                    </span>
                   </div>
-                  <span className="text-secondary">
-                    {v.createdByEmail || v.createdBy} • {new Date(v.createdAt).toLocaleString('en-IN')}
-                  </span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </section>
@@ -533,309 +536,311 @@ export const AdminConsole: React.FC = () => {
 
       {activeTab === 'operations' && (
         <>
-
-      {/* Simulate Weather Event Panel */}
-      <section className="bg-surface-container-lowest p-6 rounded-3xl border border-outline-variant/40 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="font-headline font-bold text-lg text-on-surface">Simulate Weather Event & Sweep</h2>
-            <p className="text-xs text-secondary">
-              Triggers an immediate parametric city sweep and pushes live SSE alerts to affected riders.
-            </p>
-          </div>
-          {data.activeSimulations?.length > 0 && (
-            <span className="text-xs font-bold text-amber-800 bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 px-3 py-1 rounded-full">
-              {data.activeSimulations.length} active simulation(s)
-            </span>
-          )}
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div>
-            <label htmlFor="sim-city" className="text-[10px] font-bold text-secondary uppercase">
-              City
-            </label>
-            <select
-              id="sim-city"
-              value={simCity}
-              onChange={(e) => setSimCity(e.target.value)}
-              className="w-full mt-1 bg-surface-container-low rounded-xl p-3 text-sm font-bold"
-            >
-              {CITIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="sim-event" className="text-[10px] font-bold text-secondary uppercase">
-              Event
-            </label>
-            <select
-              id="sim-event"
-              value={simEvent}
-              onChange={(e) => setSimEvent(e.target.value as (typeof EVENTS)[number])}
-              className="w-full mt-1 bg-surface-container-low rounded-xl p-3 text-sm font-bold"
-            >
-              {EVENTS.map((ev) => (
-                <option key={ev} value={ev}>
-                  {ev}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="sim-minutes" className="text-[10px] font-bold text-secondary uppercase">
-              Duration (min)
-            </label>
-            <input
-              id="sim-minutes"
-              type="number"
-              min={1}
-              max={1440}
-              value={simMinutes}
-              onChange={(e) => setSimMinutes(Number(e.target.value))}
-              className="w-full mt-1 bg-surface-container-low rounded-xl p-3 text-sm font-bold"
-            />
-          </div>
-          <div className="flex items-end">
-            <button
-              type="button"
-              onClick={handleSimulateEvent}
-              disabled={simRunning}
-              className="w-full min-h-[46px] luminous-gradient text-white rounded-xl font-bold text-xs disabled:opacity-50"
-            >
-              {simRunning ? 'Simulating...' : 'Trigger Event & Sweep'}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Recharts Analytics */}
-      {analytics && (
-        <Suspense
-          fallback={
-            <div className="h-52 bg-surface-container-lowest rounded-2xl flex items-center justify-center text-xs text-secondary">
-              Loading analytics charts...
+          {/* Simulate Weather Event Panel */}
+          <section className="insparx-card p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="font-headline font-bold text-lg text-ink">Simulate Weather Event &amp; Sweep</h2>
+                <p className="text-xs text-ink-2 mt-0.5">
+                  Triggers an immediate parametric city sweep and pushes live SSE alerts to affected riders.
+                </p>
+              </div>
+              {data.activeSimulations?.length > 0 && (
+                <span className="text-xs font-semibold text-warning-ink bg-warning-soft px-3 py-1 rounded-md tabular-nums">
+                  {data.activeSimulations.length} active simulation(s)
+                </span>
+              )}
             </div>
-          }
-        >
-          <AdminCharts analytics={analytics} />
-        </Suspense>
-      )}
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label htmlFor="sim-city" className="block text-xs font-semibold text-ink-2 mb-1">
+                  City
+                </label>
+                <select
+                  id="sim-city"
+                  value={simCity}
+                  onChange={(e) => setSimCity(e.target.value)}
+                  className="w-full insparx-input px-3 text-sm font-semibold"
+                >
+                  {CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="sim-event" className="block text-xs font-semibold text-ink-2 mb-1">
+                  Event
+                </label>
+                <select
+                  id="sim-event"
+                  value={simEvent}
+                  onChange={(e) => setSimEvent(e.target.value as (typeof EVENTS)[number])}
+                  className="w-full insparx-input px-3 text-sm font-semibold"
+                >
+                  {EVENTS.map((ev) => (
+                    <option key={ev} value={ev}>
+                      {ev}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="sim-minutes" className="block text-xs font-semibold text-ink-2 mb-1">
+                  Duration (min)
+                </label>
+                <input
+                  id="sim-minutes"
+                  type="number"
+                  min={1}
+                  max={1440}
+                  value={simMinutes}
+                  onChange={(e) => setSimMinutes(Number(e.target.value))}
+                  className="w-full insparx-input px-3 text-sm font-semibold tabular-nums"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={handleSimulateEvent}
+                  disabled={simRunning}
+                  className="w-full min-h-[44px] bg-accent hover:bg-accent-hover text-accent-ink rounded-lg font-semibold text-xs disabled:opacity-55 transition-colors"
+                >
+                  {simRunning ? 'Simulating…' : 'Trigger Event & Sweep'}
+                </button>
+              </div>
+            </div>
+          </section>
 
-      {/* Claims Moderation Queue (Review Queue First) */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="font-headline font-bold text-xl text-on-surface">
-              Claims Moderation Queue ({reviewQueue.length} escalated)
-            </h2>
-            <p className="text-xs text-secondary">
-              Human-review claims appear first. Actions follow the strict state machine (PAYOUT requires APPROVED).
-            </p>
-          </div>
-          <input
-            type="text"
-            value={decisionNote}
-            onChange={(e) => setDecisionNote(e.target.value)}
-            placeholder="Optional admin decision note..."
-            className="bg-surface-container-low rounded-xl px-3.5 py-2 text-xs font-medium w-full sm:w-64"
-          />
-        </div>
+          {/* Recharts Analytics */}
+          {analytics && (
+            <Suspense
+              fallback={
+                <div className="h-52 insparx-card flex items-center justify-center text-xs text-ink-2">
+                  Loading analytics charts…
+                </div>
+              }
+            >
+              <AdminCharts analytics={analytics} />
+            </Suspense>
+          )}
 
-        <div className="space-y-3">
-          {orderedClaims.map((claim: any) => {
-            const owner = userById.get(claim.userId);
-            const busy = busyClaimId === claim.id;
-            const canApprove = claim.status === 'PENDING' || claim.status === 'PROCESSING';
-            const canReject =
-              claim.status === 'PENDING' || claim.status === 'PROCESSING' || claim.status === 'APPROVED';
-            const canPayout = claim.status === 'APPROVED';
+          {/* Claims Moderation Queue */}
+          <section className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-headline font-bold text-lg text-ink tabular-nums">
+                  Claims Moderation Queue ({reviewQueue.length} escalated)
+                </h2>
+                <p className="text-xs text-ink-2">
+                  Human-review claims appear first. Actions follow the strict state machine (PAYOUT requires APPROVED).
+                </p>
+              </div>
+              <input
+                type="text"
+                value={decisionNote}
+                onChange={(e) => setDecisionNote(e.target.value)}
+                placeholder="Optional admin decision note…"
+                className="insparx-input px-3.5 text-xs font-medium w-full sm:w-64"
+              />
+            </div>
 
-            return (
-              <div
-                key={claim.id}
-                className={`bg-surface-container-lowest p-5 rounded-2xl shadow-sm border flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
-                  claim.reviewRequired && (claim.status === 'PENDING' || claim.status === 'PROCESSING')
-                    ? 'border-purple-300'
-                    : 'border-outline-variant/40'
-                }`}
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-headline font-bold text-on-surface">{claim.title}</span>
-                    <span className="text-[10px] font-bold bg-surface-container-low px-2 py-0.5 rounded text-secondary">
-                      {claim.claimNumber}
-                    </span>
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
-                        claim.status === 'PAID' || claim.status === 'APPROVED'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : claim.status === 'REJECTED'
-                          ? 'bg-red-100 text-red-700'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {claim.status}
-                    </span>
-                    {claim.reviewRequired && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
-                        Review Queue
-                      </span>
+            <div className="insparx-card divide-y divide-rule overflow-hidden">
+              {orderedClaims.map((claim: any) => {
+                const owner = userById.get(claim.userId);
+                const busy = busyClaimId === claim.id;
+                const canApprove = claim.status === 'PENDING' || claim.status === 'PROCESSING';
+                const canReject =
+                  claim.status === 'PENDING' || claim.status === 'PROCESSING' || claim.status === 'APPROVED';
+                const canPayout = claim.status === 'APPROVED';
+
+                return (
+                  <div
+                    key={claim.id}
+                    className={`p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                      claim.reviewRequired && (claim.status === 'PENDING' || claim.status === 'PROCESSING')
+                        ? 'bg-accent-soft/25'
+                        : ''
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-headline font-bold text-ink text-sm md:text-base">{claim.title}</span>
+                        <span className="text-xs font-mono bg-paper-2 border border-rule px-2 py-0.5 rounded text-ink-2">
+                          {claim.claimNumber}
+                        </span>
+                        <span
+                          className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                            claim.status === 'PAID' || claim.status === 'APPROVED'
+                              ? 'bg-success-soft text-success-ink'
+                              : claim.status === 'REJECTED'
+                              ? 'bg-error-soft text-error-ink'
+                              : 'bg-warning-soft text-warning-ink'
+                          }`}
+                        >
+                          {claim.status}
+                        </span>
+                        {claim.reviewRequired && (
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-info-soft text-info-ink">
+                            Review Queue
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-ink-2">
+                        Worker: <strong className="text-ink">{owner?.name || owner?.email || owner?.phone || 'Unknown'}</strong> (
+                        {owner?.city || 'Unknown'}), {claim.detail}
+                      </p>
+                      {typeof claim.fraudScore === 'number' && claim.fraudScore > 0 && (
+                        <p className="text-xs font-semibold text-error-ink tabular-nums">
+                          Fraud Score: {claim.fraudScore}/100{' '}
+                          {claim.fraudSignals?.length ? `(${claim.fraudSignals.map((s: any) => s.label).join(', ')})` : ''}
+                        </p>
+                      )}
+                      {claim.aiVerification && (
+                        <p className="text-xs text-accent-text font-medium tabular-nums">
+                          AI Vision: {claim.aiVerification.hazardType}, Severity {claim.aiVerification.severity}/10,{' '}
+                          {claim.aiVerification.matchesClaim ? 'Matches' : 'Mismatch'} ({claim.aiVerification.source})
+                        </p>
+                      )}
+                      {claim.evidencePhotos?.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {claim.evidencePhotos.map((p: any) => (
+                            <div key={p.id} className="flex items-center gap-1.5 bg-paper-2 border border-rule px-2 py-1 rounded-md">
+                              <img src={p.url} alt={p.filename} className="w-8 h-8 rounded object-cover" />
+                              {p.flags?.length > 0 && (
+                                <span className="text-xs font-semibold text-error-ink bg-error-soft px-1.5 py-0.5 rounded">
+                                  {p.flags.join(', ')}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <span className="font-headline font-bold text-base text-ink mr-2 tabular-nums">{claim.amount}</span>
+
+                      {canApprove && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDecision(claim.id, 'APPROVE')}
+                          className="min-h-[40px] px-3.5 py-2 rounded-lg bg-success hover:bg-success-ink text-accent-ink text-xs font-semibold disabled:opacity-55 transition-colors"
+                        >
+                          Approve
+                        </button>
+                      )}
+
+                      {canReject && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDecision(claim.id, 'REJECT')}
+                          className="min-h-[40px] px-3.5 py-2 rounded-lg bg-error-soft text-error-ink border border-error-rule text-xs font-semibold hover:opacity-90 disabled:opacity-55 transition-opacity"
+                        >
+                          Reject
+                        </button>
+                      )}
+
+                      {canPayout && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDecision(claim.id, 'PAYOUT')}
+                          className="min-h-[40px] px-3.5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-semibold disabled:opacity-55 transition-colors"
+                        >
+                          Disburse UPI Payout
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Policyholders Directory */}
+          <section className="space-y-4">
+            <h2 className="font-headline font-bold text-lg text-ink">Policyholders &amp; Risk Profiles</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {(data.users || []).map((u: any) => {
+                const p = policyByUser.get(u.id);
+                return (
+                  <div
+                    key={u.id}
+                    className="insparx-card p-4 flex items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-headline font-bold text-sm text-ink truncate">{u.name || 'Pending Onboarding'}</p>
+                        <span
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
+                            u.role === 'admin' ? 'bg-brand-navy text-brand-navy-ink' : 'bg-accent-soft text-accent-text'
+                          }`}
+                        >
+                          {u.role || 'worker'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-ink-2 truncate mt-0.5">
+                        {u.email || (u.phone ? `+91 ${u.phone}` : u.id)}, {u.city || 'No city'} ({u.platform || 'Unassigned'})
+                      </p>
+                    </div>
+                    {p ? (
+                      <div className="text-right shrink-0 tabular-nums">
+                        <p className="font-headline font-bold text-accent-text text-sm">₹{p.dynamicPremium}/wk</p>
+                        <p className="text-xs text-ink-2">
+                          {p.tier}, {p.riskTier} ({p.status})
+                        </p>
+                      </div>
+                    ) : (
+                      <span className="text-xs font-medium text-ink-2">No policy</span>
                     )}
                   </div>
-                  <p className="text-xs text-secondary">
-                    Worker: <strong>{owner?.name || owner?.email || owner?.phone || 'Unknown'}</strong> (
-                    {owner?.city || '—'}) • {claim.detail}
-                  </p>
-                  {typeof claim.fraudScore === 'number' && claim.fraudScore > 0 && (
-                    <p className="text-[11px] font-bold text-red-700">
-                      Fraud Score: {claim.fraudScore}/100{' '}
-                      {claim.fraudSignals?.length ? `(${claim.fraudSignals.map((s: any) => s.label).join(', ')})` : ''}
-                    </p>
-                  )}
-                  {claim.aiVerification && (
-                    <p className="text-[11px] text-primary font-semibold">
-                      AI Vision: {claim.aiVerification.hazardType} · Severity {claim.aiVerification.severity}/10 ·{' '}
-                      {claim.aiVerification.matchesClaim ? 'Matches' : 'Mismatch'} ({claim.aiVerification.source})
-                    </p>
-                  )}
-                  {claim.evidencePhotos?.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {claim.evidencePhotos.map((p: any) => (
-                        <div key={p.id} className="flex items-center gap-1.5 bg-surface-container-low px-2 py-1 rounded-lg">
-                          <img src={p.url} alt={p.filename} className="w-8 h-8 rounded object-cover" />
-                          {p.flags?.length > 0 && (
-                            <span className="text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.5 rounded">
-                              {p.flags.join(', ')}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                );
+              })}
+            </div>
+          </section>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-headline font-extrabold text-base text-on-surface mr-2">{claim.amount}</span>
-
-                  {canApprove && (
-                    <button
-                      disabled={busy}
-                      onClick={() => handleDecision(claim.id, 'APPROVE')}
-                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      Approve
-                    </button>
-                  )}
-
-                  {canReject && (
-                    <button
-                      disabled={busy}
-                      onClick={() => handleDecision(claim.id, 'REJECT')}
-                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100 disabled:opacity-50"
-                    >
-                      Reject
-                    </button>
-                  )}
-
-                  {canPayout && (
-                    <button
-                      disabled={busy}
-                      onClick={() => handleDecision(claim.id, 'PAYOUT')}
-                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#1D4ED8] text-white text-xs font-bold hover:bg-[#1E40AF] disabled:opacity-50"
-                    >
-                      Disburse UPI Payout
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Policyholders Directory */}
-      <section className="space-y-4">
-        <h2 className="font-headline font-bold text-xl text-on-surface">Policyholders & Risk Profiles</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {(data.users || []).map((u: any) => {
-            const p = policyByUser.get(u.id);
-            return (
-              <div
-                key={u.id}
-                className="bg-surface-container-lowest p-5 rounded-2xl shadow-sm border border-outline-variant/40 flex items-center justify-between gap-4"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="font-headline font-bold text-on-surface truncate">{u.name || 'Pending Onboarding'}</p>
-                    <span
-                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                        u.role === 'admin' ? 'bg-[#081633] text-white' : 'bg-primary/10 text-primary'
-                      }`}
-                    >
-                      {u.role || 'worker'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-secondary truncate mt-0.5">
-                    {u.email || (u.phone ? `+91 ${u.phone}` : u.id)} • {u.city || 'No city'} ({u.platform || 'Unassigned'})
-                  </p>
-                </div>
-                {p ? (
-                  <div className="text-right shrink-0">
-                    <p className="font-headline font-extrabold text-primary text-sm">₹{p.dynamicPremium}/wk</p>
-                    <p className="text-[10px] font-bold text-secondary">
-                      {p.tier} • {p.riskTier} ({p.status})
-                    </p>
-                  </div>
-                ) : (
-                  <span className="text-[11px] font-semibold text-secondary">No policy</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Audit Log Table */}
-      <section className="space-y-4">
-        <h2 className="font-headline font-bold text-xl text-on-surface">Admin Audit Log</h2>
-        <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-surface-container-low text-secondary uppercase tracking-wider">
-              <tr>
-                <th className="px-4 py-3 font-bold">Time (IST)</th>
-                <th className="px-4 py-3 font-bold">Actor</th>
-                <th className="px-4 py-3 font-bold">Action</th>
-                <th className="px-4 py-3 font-bold">Summary</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant/40">
-              {auditLogs.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-secondary">
-                    No admin audit logs recorded yet.
-                  </td>
-                </tr>
-              ) : (
-                auditLogs.map((log) => (
-                  <tr key={log.id}>
-                    <td className="px-4 py-3 whitespace-nowrap text-secondary">
-                      {new Date(log.createdAt).toLocaleString('en-IN')}
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-on-surface">{log.actorEmail || log.actorUserId}</td>
-                    <td className="px-4 py-3">
-                      <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-bold">{log.action}</span>
-                    </td>
-                    <td className="px-4 py-3 text-on-surface-variant">{log.summary}</td>
+          {/* Audit Log Table */}
+          <section className="space-y-4">
+            <h2 className="font-headline font-bold text-lg text-ink">Admin Audit Log</h2>
+            <div className="insparx-card overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-paper-2 border-b border-rule text-ink-2 font-semibold">
+                  <tr>
+                    <th className="px-4 py-3 whitespace-nowrap">Time (IST)</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Actor</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Action</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Summary</th>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                </thead>
+                <tbody className="divide-y divide-rule tabular-nums">
+                  {auditLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-6 text-center text-ink-2">
+                        No admin audit logs recorded yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    auditLogs.map((log) => (
+                      <tr key={log.id} className="hover:bg-paper-2/50 transition-colors">
+                        <td className="px-4 py-3 whitespace-nowrap text-ink-2">
+                          {new Date(log.createdAt).toLocaleString('en-IN')}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-ink">{log.actorEmail || log.actorUserId}</td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 rounded bg-accent-soft text-accent-text font-semibold">{log.action}</span>
+                        </td>
+                        <td className="px-4 py-3 text-ink-2">{log.summary}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </>
       )}
     </div>
@@ -851,24 +856,26 @@ const KpiCard = ({
   label: string;
   value: string;
   icon: React.ReactElement<{ className?: string }>;
-  tone: 'primary' | 'emerald' | 'amber' | 'cobalt';
+  tone: 'primary' | 'success' | 'warning' | 'navy';
 }) => {
   const toneClass =
-    tone === 'emerald'
-      ? 'bg-emerald-50 text-emerald-700'
-      : tone === 'amber'
-      ? 'bg-amber-50 text-amber-700'
-      : tone === 'cobalt'
-      ? 'bg-[#081633] text-white'
-      : 'bg-primary/10 text-primary';
+    tone === 'success'
+      ? 'bg-success-soft text-success-ink'
+      : tone === 'warning'
+      ? 'bg-warning-soft text-warning-ink'
+      : tone === 'navy'
+      ? 'bg-brand-navy text-brand-navy-ink'
+      : 'bg-accent-soft text-accent-text';
 
   return (
-    <div className="bg-surface-container-lowest p-5 rounded-2xl shadow-sm border border-outline-variant/40">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${toneClass}`}>
-        {React.cloneElement(icon, { className: 'w-5 h-5' })}
+    <div className="insparx-card p-4 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-ink-2 truncate">{label}</p>
+        <p className="font-headline font-bold text-xl md:text-2xl text-ink mt-1 tabular-nums">{value}</p>
       </div>
-      <p className="text-[11px] font-bold text-secondary uppercase tracking-wider">{label}</p>
-      <p className="font-headline font-extrabold text-2xl text-on-surface mt-1">{value}</p>
+      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${toneClass}`}>
+        {React.cloneElement(icon, { className: 'w-4 h-4' })}
+      </div>
     </div>
   );
 };

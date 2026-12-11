@@ -36,12 +36,13 @@ export const Monitoring: React.FC = () => {
 
   if (error && !data) {
     return (
-      <div className="p-8 text-center space-y-4 bg-surface-container-lowest rounded-3xl border border-error/20">
+      <div className="p-8 text-center space-y-4 insparx-card border-error-rule">
         <Icons.AlertTriangle className="w-8 h-8 text-error mx-auto" />
-        <p className="text-error font-bold">{error}</p>
+        <p className="text-error-ink font-semibold">{error}</p>
         <button
+          type="button"
           onClick={() => loadMonitoring()}
-          className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold min-h-[44px]"
+          className="px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-sm font-semibold min-h-[44px] transition-colors"
         >
           Retry
         </button>
@@ -54,35 +55,34 @@ export const Monitoring: React.FC = () => {
   const weather = data.liveWeather;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 insparx-stagger">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline text-3xl md:text-4xl font-extrabold tracking-tight text-on-surface mb-2">
+          <h1 className="font-headline text-2xl md:text-3xl font-bold tracking-tight text-ink">
             {t('monitoring.title')}
           </h1>
-          <p className="text-secondary text-base md:text-lg max-w-2xl">
-            Real-time behavioral & hyper-local risk map for your {data.platform} route in {data.location}.
+          <p className="text-ink-2 text-sm md:text-base mt-1">
+            Real-time behavioral and hyper-local risk map for your {data.platform} route in {data.location}.
           </p>
         </div>
         <button
           type="button"
           onClick={() => loadMonitoring(true)}
           disabled={refreshing}
-          className="self-start sm:self-auto min-h-[44px] px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container-high font-bold text-xs text-on-surface flex items-center gap-2"
+          className="self-start sm:self-auto min-h-[42px] px-4 py-2 rounded-lg border border-rule bg-surface hover:bg-paper-2 font-semibold text-xs text-ink flex items-center gap-2 transition-colors whitespace-nowrap"
         >
-          <Icons.RefreshCw className={`w-4 h-4 text-primary ${refreshing ? 'animate-spin' : ''}`} />
-          Refresh (60s auto)
+          <Icons.RefreshCw className={`w-4 h-4 text-accent-text ${refreshing ? 'animate-spin' : ''}`} />
+          <span>Refresh (60s auto)</span>
         </button>
       </div>
 
-      {/* Bento Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Real Leaflet Map View Widget */}
-        <div className="lg:col-span-8 bg-surface-container-lowest rounded-3xl shadow-[0_8px_24px_rgba(25,27,35,0.06)] overflow-hidden relative min-h-[400px] lg:min-h-[480px] border border-outline-variant/40">
+      <div className="grid grid-cols-1 lg:grid-cols-12 grid-flow-dense gap-5">
+        {/* Interactive Corridor Map */}
+        <div className="lg:col-span-8 insparx-card overflow-hidden relative min-h-[400px] lg:min-h-[460px]">
           <Suspense
             fallback={
-              <div className="h-[420px] flex items-center justify-center text-sm font-bold text-secondary">
-                Loading interactive corridor map...
+              <div className="h-[420px] flex items-center justify-center text-sm font-medium text-ink-2">
+                Loading interactive corridor map…
               </div>
             }
           >
@@ -97,114 +97,111 @@ export const Monitoring: React.FC = () => {
           </Suspense>
 
           {weather && (
-            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-[400] bg-white/95 dark:bg-slate-900/92 backdrop-blur-md px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl shadow-lg border border-outline-variant/40 max-w-[215px] sm:max-w-[270px]">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[10px] uppercase tracking-widest font-bold text-secondary">
-                  Live Atmospheric
-                </span>
-                <span className="text-[10px] font-bold text-primary uppercase">
+            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-[350] bg-surface px-3.5 py-2.5 rounded-lg shadow-sm border border-rule max-w-[230px] sm:max-w-[280px]">
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <span className="text-xs font-medium text-ink-2">Live Atmospheric</span>
+                <span className="text-xs font-semibold text-accent-text">
                   {weather.source === 'open-meteo' ? 'Open-Meteo' : 'Simulated'}
                 </span>
               </div>
-              <p className="font-headline font-bold text-on-surface text-sm sm:text-base">
-                {weather.temperatureC}°C • {weather.condition}
+              <p className="font-headline font-bold text-ink text-sm sm:text-base tabular-nums">
+                {weather.temperatureC}°C, {weather.condition}
               </p>
-              <p className="text-[11px] sm:text-xs text-secondary mt-0.5 flex flex-wrap gap-x-1.5">
+              <p className="text-xs text-ink-2 mt-0.5 flex flex-wrap gap-x-2.5 tabular-nums">
                 <span className="whitespace-nowrap">Rain {weather.precipitationMmH} mm/h</span>
-                <span>•</span>
                 <span className="whitespace-nowrap">Wind {weather.windSpeedKmh} km/h</span>
-                <span>•</span>
                 <span className="whitespace-nowrap">AQI {weather.usAqi}</span>
               </p>
             </div>
           )}
 
-          <div className="absolute bottom-7 left-3 sm:bottom-6 sm:left-4 z-[400] bg-white/95 dark:bg-slate-900/92 backdrop-blur-md px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl shadow-xl border border-outline-variant/40 max-w-[230px] sm:max-w-[260px]">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="w-2.5 h-2.5 bg-primary rounded-full animate-pulse" />
-              <span className="text-[10px] font-bold text-on-surface tracking-widest uppercase">
-                Delivery Zone
-              </span>
+          <div className="absolute bottom-6 left-3 sm:left-4 z-[350] bg-surface px-3.5 py-2.5 rounded-lg shadow-sm border border-rule max-w-[240px] sm:max-w-[280px]">
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="w-2 h-2 bg-accent rounded-full" />
+              <span className="text-xs font-medium text-ink-2">Delivery Zone</span>
             </div>
-            <p className="text-xs text-secondary">
-              {data.location} —{' '}
-              <span className="text-on-surface font-bold">
+            <p className="text-xs text-ink-2 tabular-nums">
+              {data.location}:{' '}
+              <span className="text-ink font-semibold">
                 {data.riskTier} Risk ({data.numericRiskScore}/100)
               </span>
             </p>
           </div>
         </div>
 
-        {/* Risk Metrics Side Column */}
-        <div className="lg:col-span-4 flex flex-col gap-6">
-          <div className="luminous-gradient p-8 rounded-3xl text-on-primary relative overflow-hidden flex-1 flex flex-col justify-center shadow-xl">
-            <div className="relative z-10">
-              <h3 className="font-headline font-bold text-xl mb-1">Safety Index</h3>
-              <div className="flex items-baseline gap-2 mt-4">
-                <span className="text-7xl font-headline font-extrabold tracking-tighter">{data.safetyIndex}</span>
-                <span className="text-xl opacity-80 font-bold">/100</span>
+        {/* Safety Index & Corridor Stats */}
+        <div className="lg:col-span-4 flex flex-col gap-5">
+          <div className="insparx-card p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <h2 className="font-headline font-bold text-base text-ink">Safety Index</h2>
+                <span className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-accent-soft text-accent-text">
+                  {data.riskTier} Risk
+                </span>
               </div>
-              <p className="mt-6 text-sm md:text-base font-medium leading-relaxed opacity-90">
-                Driving Score: <span className="font-bold">{data.behavioral?.safetyDrivingScore}/100</span> across{' '}
-                {data.behavioral?.avgDailyTrips} daily trips.
+              <div className="flex items-baseline gap-1.5 mt-4 tabular-nums">
+                <span className="text-5xl md:text-6xl font-headline font-bold tracking-tight text-ink">
+                  {data.safetyIndex}
+                </span>
+                <span className="text-lg text-ink-2 font-semibold">/100</span>
+              </div>
+            </div>
+
+            <p className="mt-5 pt-4 border-t border-rule text-sm text-ink-2 tabular-nums">
+              Driving Score: <strong className="text-ink">{data.behavioral?.safetyDrivingScore}/100</strong> across{' '}
+              {data.behavioral?.avgDailyTrips} daily trips.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 border border-rule rounded-xl overflow-hidden bg-surface divide-x divide-rule">
+            <StatCell icon={<Icons.Search />} label="Visibility" value={data.visibility} />
+            <StatCell icon={<Icons.TrendingUp />} label="Traffic" value={data.traffic} />
+          </div>
+        </div>
+
+        {/* Behavioral & Environmental Telemetry */}
+        <div className="lg:col-span-12 insparx-card p-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="bg-accent-soft p-2 rounded-lg text-accent-text">
+              <Icons.Brain className="w-5 h-5" />
+            </div>
+            <h2 className="font-headline font-bold text-lg text-ink">
+              Behavioral &amp; Environmental Telemetry
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 bg-paper-2 rounded-lg border border-rule space-y-1.5">
+              <p className="text-xs font-semibold text-accent-text">Activity Exposure</p>
+              <h3 className="font-headline font-bold text-ink text-base tabular-nums">
+                {data.behavioral?.nightShiftRatio}% Night Shift, {data.behavioral?.weatherExposureHours}h Outdoor
+              </h3>
+              <p className="text-sm text-ink-2 leading-relaxed tabular-nums">
+                Operating in a {data.behavioral?.zoneRiskLevel} risk corridor with{' '}
+                {data.behavioral?.harshBrakingEvents} harsh braking events logged this week.
               </p>
             </div>
-            <div className="absolute -right-8 -bottom-8 w-48 h-48 bg-white/10 rounded-full blur-3xl" />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <StatCard icon={<Icons.Search />} label="Visibility" value={data.visibility} color="secondary" />
-            <StatCard icon={<Icons.TrendingUp />} label="Traffic" value={data.traffic} color="tertiary" />
-          </div>
-        </div>
-
-        {/* AI Risk Insights */}
-        <div className="lg:col-span-12">
-          <div className="bg-surface-container-lowest p-6 md:p-8 rounded-3xl shadow-sm border border-outline-variant/40">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="bg-primary/10 p-3 rounded-xl text-primary">
-                <Icons.Brain className="w-6 h-6" />
-              </div>
-              <h3 className="font-headline font-bold text-2xl text-on-surface tracking-tight">
-                Behavioral & Environmental Telemetry
+            <div className="p-4 bg-success-soft rounded-lg border border-success-rule space-y-1.5">
+              <p className="text-xs font-semibold text-success-ink">Zero-Touch Readiness</p>
+              <h3 className="font-headline font-bold text-success-ink text-base">
+                Auto-Trigger Telemetry Armed
               </h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2 p-6 bg-primary/5 rounded-2xl border border-primary/10">
-                <p className="text-[10px] font-bold text-primary uppercase tracking-widest">Activity Exposure</p>
-                <h4 className="font-bold text-on-surface text-lg">
-                  {data.behavioral?.nightShiftRatio}% Night Shift • {data.behavioral?.weatherExposureHours}h Outdoor
-                </h4>
-                <p className="text-sm text-secondary leading-relaxed font-medium">
-                  Operating in a {data.behavioral?.zoneRiskLevel} risk corridor with{' '}
-                  {data.behavioral?.harshBrakingEvents} harsh braking events logged this week.
-                </p>
-              </div>
-              <div className="space-y-2 p-6 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200/60">
-                <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-widest">
-                  Zero-Touch Readiness
-                </p>
-                <h4 className="font-bold text-emerald-900 dark:text-emerald-100 text-lg">
-                  Auto-Trigger Telemetry Armed
-                </h4>
-                <p className="text-sm text-emerald-800/80 dark:text-emerald-200/80 leading-relaxed font-medium">
-                  Open-Meteo weather & AQI feeds monitor {data.city || data.location} every sweep so qualifying disruptions settle without paperwork.
-                </p>
-              </div>
+              <p className="text-sm text-success-ink/90 leading-relaxed">
+                Open-Meteo weather and AQI feeds monitor {data.city || data.location} every sweep so qualifying disruptions settle without paperwork.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Active Risk Triggers */}
-        <div className="lg:col-span-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-headline text-2xl md:text-3xl font-bold text-on-surface">Active Risk Factors</h2>
-            <div className="flex items-center gap-2 px-4 py-2 bg-error-container text-error text-xs font-bold rounded-full shadow-sm">
-              <div className="w-2 h-2 bg-error rounded-full animate-pulse" />
-              {data.triggers.length} TRACKED
-            </div>
+        {/* Active Risk Factors */}
+        <div className="lg:col-span-12 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-headline text-lg md:text-xl font-bold text-ink">Active Risk Factors</h2>
+            <span className="px-3 py-1 bg-paper-2 border border-rule text-ink-2 text-xs font-semibold rounded-md tabular-nums">
+              {data.triggers.length} tracked
+            </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {data.triggers.map((trigger: any) => {
               const Icon = (Icons as any)[trigger.icon];
               return (
@@ -226,27 +223,21 @@ export const Monitoring: React.FC = () => {
   );
 };
 
-const StatCard = ({
+const StatCell = ({
   icon,
   label,
   value,
-  color,
 }: {
   icon: React.ReactElement<{ className?: string }>;
   label: string;
   value: string;
-  color: string;
 }) => (
-  <div className="bg-surface-container-low p-6 rounded-3xl border border-transparent hover:border-primary/10 transition-all group">
-    <div
-      className={`mb-3 transition-transform group-hover:scale-110 ${
-        color === 'tertiary' ? 'text-tertiary' : 'text-secondary'
-      }`}
-    >
-      {React.cloneElement(icon, { className: 'w-6 h-6' })}
+  <div className="p-4">
+    <div className="flex items-center gap-2 text-ink-2 mb-1.5">
+      {React.cloneElement(icon, { className: 'w-4 h-4 text-accent-text' })}
+      <span className="text-xs font-medium">{label}</span>
     </div>
-    <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">{label}</p>
-    <p className="font-headline font-bold text-lg text-on-surface mt-1">{value}</p>
+    <p className="font-headline font-bold text-base text-ink">{value}</p>
   </div>
 );
 
@@ -260,38 +251,38 @@ interface RiskTriggerCardProps {
 }
 
 const RiskTriggerCard: React.FC<RiskTriggerCardProps> = ({ icon, title, desc, progress, type, color }) => (
-  <div className="bg-surface-container-lowest p-6 rounded-2xl flex flex-col justify-between group hover:shadow-lg transition-all duration-300 border border-outline-variant/40">
-    <div className="flex justify-between items-start mb-6">
+  <div className="insparx-card p-5 flex flex-col justify-between gap-4">
+    <div className="flex justify-between items-start gap-3">
       <div
-        className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+        className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
           color === 'amber'
-            ? 'bg-amber-100 text-amber-700'
+            ? 'bg-warning-soft text-warning-ink'
             : color === 'error'
-            ? 'bg-error-container text-error'
+            ? 'bg-error-soft text-error-ink'
             : color === 'emerald'
-            ? 'bg-emerald-100 text-emerald-700'
-            : 'bg-primary/10 text-primary'
+            ? 'bg-success-soft text-success-ink'
+            : 'bg-accent-soft text-accent-text'
         }`}
       >
-        {React.cloneElement(icon, { className: 'w-6 h-6' })}
+        {React.cloneElement(icon, { className: 'w-5 h-5' })}
       </div>
-      <span className="text-[10px] font-bold bg-surface-container-highest px-3 py-1 rounded-full text-secondary">
+      <span className="text-xs font-medium bg-paper-2 border border-rule px-2.5 py-0.5 rounded-md text-ink-2">
         {type}
       </span>
     </div>
     <div>
-      <h3 className="font-headline font-bold text-xl mb-2 text-on-surface">{title}</h3>
-      <p className="text-sm text-secondary leading-relaxed mb-4">{desc}</p>
-      <div className="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+      <h3 className="font-headline font-bold text-base mb-1.5 text-ink">{title}</h3>
+      <p className="text-sm text-ink-2 leading-relaxed mb-4">{desc}</p>
+      <div className="h-1.5 w-full bg-paper-3 rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full ${
             color === 'amber'
-              ? 'bg-amber-500'
+              ? 'bg-warning'
               : color === 'error'
               ? 'bg-error'
               : color === 'emerald'
-              ? 'bg-emerald-500'
-              : 'bg-primary'
+              ? 'bg-success'
+              : 'bg-accent'
           }`}
           style={{ width: `${Math.min(100, Math.max(5, progress))}%` }}
         />

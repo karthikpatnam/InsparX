@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icons } from './Icons';
+import { LiveStatusDot } from './MotionPrimitives';
 import { useNotifications } from '../context/NotificationContext';
 
 export const NotificationsPage: React.FC = () => {
@@ -10,29 +11,29 @@ export const NotificationsPage: React.FC = () => {
     <div className="space-y-6">
       <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-on-surface tracking-tight">
+          <h1 className="font-headline font-bold text-2xl md:text-3xl text-ink tracking-tight">
             Alert Center
           </h1>
-          <p className="text-secondary text-sm md:text-base mt-1">
+          <p className="text-ink-2 text-sm md:text-base mt-1">
             Real-time claim updates, zero-touch weather triggers, and UPI payout confirmations.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${
               connected
-                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                : 'bg-surface-container-low text-secondary'
+                ? 'bg-success-soft text-success-ink'
+                : 'bg-paper-2 text-ink-2 border border-rule'
             }`}
           >
-            <span className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald-500 animate-pulse' : 'bg-secondary'}`} />
+            <LiveStatusDot active={connected} tone="success" />
             {connected ? 'Live SSE' : 'Polling'}
           </span>
           <button
             type="button"
             onClick={refresh}
             disabled={loading}
-            className="min-h-[44px] px-4 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-xs font-bold text-on-surface"
+            className="min-h-[40px] px-4 rounded-lg border border-rule bg-surface hover:bg-paper-2 text-xs font-semibold text-ink transition-colors"
           >
             Refresh
           </button>
@@ -40,7 +41,7 @@ export const NotificationsPage: React.FC = () => {
             <button
               type="button"
               onClick={markAllRead}
-              className="min-h-[44px] px-4 rounded-xl bg-primary text-on-primary text-xs font-bold"
+              className="min-h-[40px] px-4 rounded-lg bg-accent hover:bg-accent-hover text-accent-ink text-xs font-semibold transition-colors tabular-nums"
             >
               Mark all read ({unreadCount})
             </button>
@@ -49,38 +50,39 @@ export const NotificationsPage: React.FC = () => {
       </section>
 
       {notifications.length === 0 ? (
-        <div className="bg-surface-container-lowest p-10 rounded-3xl text-center space-y-3 border border-outline-variant/40">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
-            <Icons.Bell className="w-6 h-6" />
+        <div className="insparx-card p-10 text-center space-y-3">
+          <div className="w-11 h-11 rounded-lg bg-accent-soft text-accent-text flex items-center justify-center mx-auto">
+            <Icons.Bell className="w-5 h-5" />
           </div>
-          <h3 className="font-headline font-bold text-lg text-on-surface">All caught up</h3>
-          <p className="text-sm text-secondary max-w-md mx-auto">
-            Notifications will appear here instantly whenever a claim transitions, a weather trigger fires, or a payout settles.
+          <h2 className="font-headline font-bold text-base text-ink">All caught up</h2>
+          <p className="text-sm text-ink-2 max-w-md mx-auto">
+            Notifications appear here whenever a claim transitions, a weather trigger fires, or a payout settles.
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="insparx-card divide-y divide-rule overflow-hidden">
           {notifications.map((n) => (
-            <div
+            <button
+              type="button"
               key={n.id}
               onClick={() => !n.read && markRead([n.id])}
-              className={`p-5 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-4 ${
+              className={`w-full text-left p-4 md:p-5 transition-colors flex items-start justify-between gap-4 ${
                 n.read
-                  ? 'bg-surface-container-lowest border-outline-variant/40 opacity-80'
-                  : 'bg-primary/5 border-primary/25 shadow-sm'
+                  ? 'bg-surface hover:bg-paper-2/60 opacity-80'
+                  : 'bg-accent-soft/40 hover:bg-accent-soft/65'
               }`}
             >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-surface-container-high text-secondary">
+              <div className="space-y-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-paper-2 border border-rule text-ink-2">
                     {n.type}
                   </span>
-                  <h4 className="font-headline font-bold text-on-surface text-base">{n.title}</h4>
-                  {!n.read && <span className="w-2 h-2 rounded-full bg-primary" />}
+                  <h3 className="font-headline font-bold text-ink text-sm md:text-base">{n.title}</h3>
+                  {!n.read && <span className="w-2 h-2 rounded-full bg-accent shrink-0" />}
                 </div>
-                <p className="text-sm text-secondary">{n.body}</p>
+                <p className="text-sm text-ink-2">{n.body}</p>
               </div>
-              <span className="text-[11px] font-medium text-secondary shrink-0">
+              <span className="text-xs font-medium text-ink-2 shrink-0 tabular-nums">
                 {new Date(n.createdAt).toLocaleString('en-IN', {
                   day: '2-digit',
                   month: 'short',
@@ -88,7 +90,7 @@ export const NotificationsPage: React.FC = () => {
                   minute: '2-digit',
                 })}
               </span>
-            </div>
+            </button>
           ))}
         </div>
       )}

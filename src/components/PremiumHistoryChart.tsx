@@ -21,28 +21,29 @@ export const PremiumHistoryChart: React.FC<{ data: PremiumLog[] }> = ({ data }) 
   if (chartData.length === 0) return null;
 
   return (
-    <div className="h-48 w-full mb-4 bg-surface-container-low rounded-2xl p-3">
+    <div className="h-48 w-full mb-4 bg-paper-2 border border-rule rounded-lg p-3">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(115,118,134,0.2)" />
-          <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#515f74' }} />
-          <YAxis tick={{ fontSize: 11, fill: '#515f74' }} unit="₹" />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--insparx-chart-grid)" />
+          <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--insparx-chart-axis)' }} />
+          <YAxis tick={{ fontSize: 11, fill: 'var(--insparx-chart-axis)' }} unit="₹" />
           <Tooltip
             formatter={(value: unknown) => [`₹${value}/wk`, 'Weekly Premium']}
             contentStyle={{
-              borderRadius: '12px',
-              border: 'none',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+              backgroundColor: 'var(--insparx-surface)',
+              borderColor: 'var(--insparx-rule)',
+              borderRadius: '8px',
+              color: 'var(--insparx-ink)',
               fontSize: '12px',
             }}
           />
           <Line
             type="monotone"
             dataKey="amount"
-            stroke="#1a56db"
-            strokeWidth={3}
-            dot={{ r: 4, fill: '#003fb1' }}
-            activeDot={{ r: 6 }}
+            stroke="var(--insparx-chart-series-1)"
+            strokeWidth={2.5}
+            dot={{ r: 3.5, fill: 'var(--insparx-chart-series-1)' }}
+            activeDot={{ r: 5 }}
           />
         </LineChart>
       </ResponsiveContainer>
